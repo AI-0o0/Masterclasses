@@ -1,0 +1,6 @@
+Written, unverified in this environment. Do not treat as compiling until proptest can be fetched and verified against its current documentation and rust-version metadata.
+
+Planned properties for currency-rounding:
+- For every accepted canonical USD string, formatting the parsed cents and parsing that canonical form returns the same cents.
+- Rounding to a positive increment returns a multiple of that increment whenever the multiplication is representable.
+- The rounded result is the nearest representable multiple under the documented half-away-from-zero tie rule.

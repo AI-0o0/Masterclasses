@@ -1,0 +1,5 @@
+openapi: 3.1.0
+info:
+  title: Ledgerly
+  version: 0.1.0
+# Written, unverified in this environment. Expand schemas and all required endpoints from the capstone chapter.

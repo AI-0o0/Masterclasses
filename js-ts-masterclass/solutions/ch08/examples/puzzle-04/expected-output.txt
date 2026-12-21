@@ -1,0 +1,3 @@
+promise A
+promise B
+microtask C

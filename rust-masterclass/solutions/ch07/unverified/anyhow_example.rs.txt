@@ -1,0 +1,5 @@
+use anyhow::{Context, Result};
+
+fn read_expenses(path: &str) -> Result<String> {
+    std::fs::read_to_string(path).with_context(|| format!("reading expense file {path}"))
+}

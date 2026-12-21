@@ -1,0 +1,11 @@
+use thiserror::Error;
+
+#[derive(Debug, Error)]
+enum ImportError {
+    #[error("line {line}: invalid minor-unit amount")]
+    InvalidAmount {
+        line: usize,
+        #[source]
+        source: std::num::ParseIntError,
+    },
+}

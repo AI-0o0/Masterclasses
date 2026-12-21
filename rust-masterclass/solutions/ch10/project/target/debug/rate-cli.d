@@ -1,0 +1,1 @@
+/home/raven/Documents/Masterclasses/rust-masterclass/solutions/ch10/project/target/debug/rate-cli: /home/raven/Documents/Masterclasses/rust-masterclass/solutions/ch10/project/crates/rate-cli/src/main.rs /home/raven/Documents/Masterclasses/rust-masterclass/solutions/ch10/project/crates/rate-core/src/lib.rs

@@ -1,0 +1,16 @@
+{
+  "name": "ch02-shopping-cart",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.15.1 <27"
+  },
+  "scripts": {
+    "start": "node src/cli.js",
+    "test": "node --test",
+    "lint": "eslint src test bugs",
+    "format:check": "prettier --check src test bugs package.json README.md",
+    "build": "node --check src/cart.js && node --check src/cli.js && node --check test/cart.test.js"
+  }
+}

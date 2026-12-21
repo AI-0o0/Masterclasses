@@ -1,0 +1,27 @@
+[package]
+name = "ch04-examples"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+
+[[example]]
+name = "structs_and_methods"
+path = "structs_and_methods.rs"
+[[example]]
+name = "payment_enum"
+path = "payment_enum.rs"
+[[example]]
+name = "match_states"
+path = "match_states.rs"
+[[example]]
+name = "newtype_invariant"
+path = "newtype_invariant.rs"
+[[bin]]
+name = "task_reorder_line"
+path = "../tasks/reorder_line.rs"
+[[bin]]
+name = "task_payment_transition"
+path = "../tasks/payment_transition.rs"
+[[bin]]
+name = "task_review_transfer"
+path = "../tasks/review_transfer.rs"

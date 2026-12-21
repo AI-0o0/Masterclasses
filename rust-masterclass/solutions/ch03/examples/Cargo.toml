@@ -1,0 +1,30 @@
+[package]
+name = "ch03-examples"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+
+[[example]]
+name = "ownership_moves"
+path = "ownership_moves.rs"
+[[example]]
+name = "borrowing_and_slices"
+path = "borrowing_and_slices.rs"
+[[example]]
+name = "lifetimes"
+path = "lifetimes.rs"
+[[example]]
+name = "borrow_error_repair"
+path = "borrow_error_repair.rs"
+[[example]]
+name = "elision_and_static"
+path = "elision_and_static.rs"
+[[bin]]
+name = "task_ownership_trace"
+path = "../tasks/ownership_trace.rs"
+[[bin]]
+name = "task_borrowed_summary"
+path = "../tasks/borrowed_summary.rs"
+[[bin]]
+name = "task_borrowed_excerpt"
+path = "../tasks/borrowed_excerpt.rs"

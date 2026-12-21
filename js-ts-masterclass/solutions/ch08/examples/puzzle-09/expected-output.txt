@@ -1,0 +1,3 @@
+timer callback
+next tick from timer
+promise from timer

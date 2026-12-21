@@ -1,0 +1,33 @@
+[package]
+name = "ch01-examples"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+
+[lib]
+path = "src/lib.rs"
+
+[[example]]
+name = "bindings_and_types"
+path = "bindings_and_types.rs"
+[[example]]
+name = "control_flow"
+path = "control_flow.rs"
+[[example]]
+name = "checked_arithmetic"
+path = "checked_arithmetic.rs"
+[[example]]
+name = "formatting"
+path = "formatting.rs"
+[[example]]
+name = "overflow_profile"
+path = "overflow_profile.rs"
+[[bin]]
+name = "task_transfer_summary"
+path = "../tasks/transfer_summary.rs"
+[[bin]]
+name = "task_payment_review"
+path = "../tasks/payment_review.rs"
+[[bin]]
+name = "task_receipt_total"
+path = "../tasks/receipt_total.rs"

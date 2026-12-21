@@ -1,0 +1,24 @@
+[package]
+name = "ch07-examples"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+
+[[example]]
+name = "result_combinators"
+path = "result_combinators.rs"
+[[example]]
+name = "manual_error"
+path = "manual_error.rs"
+[[example]]
+name = "panic_policy"
+path = "panic_policy.rs"
+[[bin]]
+name = "task_classify_parse"
+path = "../tasks/classify_parse.rs"
+[[bin]]
+name = "task_context"
+path = "../tasks/context.rs"
+[[bin]]
+name = "task_remove_unwrap"
+path = "../tasks/remove_unwrap.rs"

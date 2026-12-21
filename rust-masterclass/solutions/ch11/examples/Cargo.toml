@@ -1,0 +1,28 @@
+[package]
+name = "ch11-examples"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+
+[lib]
+path = "testing_patterns.rs"
+
+[[bin]]
+name = "fake_repository"
+path = "fake_repository.rs"
+
+[[bin]]
+name = "fixture_reader"
+path = "fixture_reader.rs"
+
+[[bin]]
+name = "task_table_test"
+path = "../tasks/table_test.rs"
+
+[[bin]]
+name = "task_fake_failure"
+path = "../tasks/fake_failure.rs"
+
+[[bin]]
+name = "task_fixture_count"
+path = "../tasks/fixture_count.rs"

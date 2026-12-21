@@ -1,0 +1,16 @@
+{
+  "name": "ch03-event-pipeline",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.15.1 <27"
+  },
+  "scripts": {
+    "start": "node src/cli.js",
+    "test": "node --test",
+    "lint": "eslint src test",
+    "format:check": "prettier --check src test package.json README.md",
+    "build": "node --check src/emitter.js && node --check src/pipeline.js && node --check src/cli.js"
+  }
+}

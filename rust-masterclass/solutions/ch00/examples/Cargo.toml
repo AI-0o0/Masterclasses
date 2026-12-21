@@ -1,0 +1,12 @@
+[package]
+name = "ch00-example-total"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+
+[[example]]
+name = "total_minor_units"
+path = "total_minor_units.rs"
+
+[dependencies]
+

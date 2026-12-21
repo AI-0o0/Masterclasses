@@ -1,0 +1,6 @@
+[package]
+name = "ledgerly-api"
+version = "0.1.0"
+edition = "2024"
+
+# Written, unverified in this environment. Add inspected dependencies and rust-version before compiling.

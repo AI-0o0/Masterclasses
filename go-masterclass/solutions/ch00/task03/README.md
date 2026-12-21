@@ -1,0 +1,2 @@
+# Compiler diagnostic reference
+In a temporary copy of the checks example, declare a local label variable inside main without using it. Build fails with an unused-local-variable diagnostic. Repair by using or removing that declaration, then rebuild. Intentionally broken snippets belong only in temporary learner copies, never the normal build graph. See ../examples/checks for the corrected runnable package.

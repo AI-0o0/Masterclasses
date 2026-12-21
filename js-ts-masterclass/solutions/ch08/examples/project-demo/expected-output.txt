@@ -1,0 +1,6 @@
+stack:start
+stack:end
+microtask:promise
+microtask:queueMicrotask
+io:immediate
+io:timer
