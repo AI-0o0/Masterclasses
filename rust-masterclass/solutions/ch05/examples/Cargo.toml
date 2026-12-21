@@ -1,0 +1,21 @@
+[package]
+name = "ch05-examples"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+
+[[example]]
+name = "sequences"
+path = "sequences.rs"
+[[example]]
+name = "maps_and_sets"
+path = "maps_and_sets.rs"
+[[example]]
+name = "strings_utf8"
+path = "strings_utf8.rs"
+[[bin]]
+name = "task_sequence_report"
+path = "../tasks/sequence_report.rs"
+[[bin]]
+name = "task_map_entry"
+path = "../tasks/map_entry.rs"

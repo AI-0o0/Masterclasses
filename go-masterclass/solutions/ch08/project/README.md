@@ -1,0 +1,9 @@
+# Generic collections reference
+
+The package supplies a zero-value-safe Set[T comparable], LIFO Stack[T any], and Min[T cmp.Ordered]. Set.Values has unspecified order. The collection types are not safe for concurrent mutation.
+
+~~~bash
+go test ./...
+go vet ./...
+go test -race ./...
+~~~

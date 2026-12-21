@@ -1,0 +1,21 @@
+[package]
+name = "ch02-examples"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+
+[[example]]
+name = "functions_and_unit"
+path = "functions_and_unit.rs"
+[[example]]
+name = "closures_and_functions"
+path = "closures_and_functions.rs"
+[[example]]
+name = "modules_and_question_mark"
+path = "modules_and_question_mark.rs"
+[[bin]]
+name = "task_fee_calculator"
+path = "../tasks/fee_calculator.rs"
+[[bin]]
+name = "task_discount_policy"
+path = "../tasks/discount_policy.rs"

@@ -1,0 +1,24 @@
+[package]
+name = "ch12-examples"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+
+[[example]]
+name = "move_thread"
+path = "move_thread.rs"
+[[example]]
+name = "shared_counter"
+path = "shared_counter.rs"
+[[example]]
+name = "scoped_threads"
+path = "scoped_threads.rs"
+[[bin]]
+name = "task_channel"
+path = "../tasks/channel.rs"
+[[bin]]
+name = "task_atomic_counter"
+path = "../tasks/atomic_counter.rs"
+[[bin]]
+name = "task_poison_recovery"
+path = "../tasks/poison_recovery.rs"

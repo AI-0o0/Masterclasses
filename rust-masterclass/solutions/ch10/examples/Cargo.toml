@@ -1,0 +1,33 @@
+[package]
+name = "ch10-examples"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+
+[features]
+default = []
+strict-mode = []
+
+[[example]]
+name = "crate_api"
+path = "crate_api.rs"
+
+[[example]]
+name = "feature_selection"
+path = "feature_selection.rs"
+
+[[example]]
+name = "conditional_compilation"
+path = "conditional_compilation.rs"
+
+[[bin]]
+name = "task_library_api"
+path = "../tasks/library_api.rs"
+
+[[bin]]
+name = "task_feature_flag"
+path = "../tasks/feature_flag.rs"
+
+[[bin]]
+name = "task_semver"
+path = "../tasks/semver.rs"

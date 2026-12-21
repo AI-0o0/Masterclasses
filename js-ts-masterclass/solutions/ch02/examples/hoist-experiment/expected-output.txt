@@ -1,0 +1,6 @@
+3 undefined
+2
+undefined
+ready
+ReferenceError
+function

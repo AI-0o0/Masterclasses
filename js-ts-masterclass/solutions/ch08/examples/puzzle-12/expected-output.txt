@@ -1,0 +1,3 @@
+first reaction
+second reaction
+nextTick requested inside reaction

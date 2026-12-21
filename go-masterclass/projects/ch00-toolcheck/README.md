@@ -1,0 +1,2 @@
+# Toolcheck learner workspace
+This is intentionally a compiling starter, not the solution. Read ../../chapters/00-setup-and-tooling.md for the full contract, file responsibilities, milestones, and acceptance criteria. Replace main.go, add report.go and report_test.go, and keep this module separate from the reference. A passing build of the starter does not mean the project is complete. Reference: ../../solutions/ch00/project/.

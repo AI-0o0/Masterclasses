@@ -1,0 +1,27 @@
+[package]
+name = "ch08-examples"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+
+[[example]]
+name = "pipeline"
+path = "pipeline.rs"
+[[example]]
+name = "windows_chunks"
+path = "windows_chunks.rs"
+[[example]]
+name = "custom_iteration"
+path = "custom_iteration.rs"
+[[example]]
+name = "closure_traits"
+path = "closure_traits.rs"
+[[bin]]
+name = "task_transform_rows"
+path = "../tasks/transform_rows.rs"
+[[bin]]
+name = "task_custom_iterator"
+path = "../tasks/custom_iterator.rs"
+[[bin]]
+name = "task_capture_state"
+path = "../tasks/capture_state.rs"

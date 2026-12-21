@@ -1,0 +1,27 @@
+[package]
+name = "ch06-examples"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+
+[[example]]
+name = "quote_trait"
+path = "quote_trait.rs"
+[[example]]
+name = "bounds"
+path = "bounds.rs"
+[[example]]
+name = "dispatch"
+path = "dispatch.rs"
+[[example]]
+name = "conversions"
+path = "conversions.rs"
+[[bin]]
+name = "task_formatter"
+path = "../tasks/formatter.rs"
+[[bin]]
+name = "task_try_from"
+path = "../tasks/try_from_amount.rs"
+[[bin]]
+name = "task_dispatch_choice"
+path = "../tasks/dispatch_choice.rs"

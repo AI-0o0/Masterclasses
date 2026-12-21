@@ -1,0 +1,4 @@
+date,service,amount_cents
+2026-01-15T09:00:00Z,ledger,1250
+2026-01-15T09:05:00Z,auth,500
+2026-01-15T09:10:00Z,ledger,225

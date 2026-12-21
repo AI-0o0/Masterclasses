@@ -1,0 +1,24 @@
+[package]
+name = "ch09-examples"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+
+[[example]]
+name = "box_and_sharing"
+path = "box_and_sharing.rs"
+[[example]]
+name = "interior_mutability"
+path = "interior_mutability.rs"
+[[example]]
+name = "cow_and_drop"
+path = "cow_and_drop.rs"
+[[bin]]
+name = "task_weak_parent"
+path = "../tasks/weak_parent.rs"
+[[bin]]
+name = "task_shared_cache"
+path = "../tasks/shared_cache.rs"
+[[bin]]
+name = "task_cow_label"
+path = "../tasks/cow_label.rs"

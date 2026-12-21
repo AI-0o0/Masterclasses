@@ -1,0 +1,5 @@
+[workspace]
+resolver = "3"
+members = ["crates/domain", "crates/service", "crates/repository", "crates/platform", "crates/api", "crates/worker"]
+
+# Written, unverified in this environment: dependency rust-version fields and registry resolution remain blocked.
