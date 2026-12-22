@@ -97,13 +97,13 @@ Write chapters sequentially. For each chapter: finish prose and examples, implem
 - [x] 12: chapter, examples, tasks, project, build/vet/test/race, snippet mirror, output checks.
 - [x] 13: chapter, examples, tasks, project, build/vet/test/race, snippet mirror, HTTP checks.
 - [x] 14: chapter, examples, tasks, project, Go 1.23.12 build/vet/test/race, snippet mirror, PostgreSQL 16 Testcontainers integration. Native PostgreSQL via DATABASE_URL: unverified in this environment (variable absent; no native server/client).
-- [ ] 15: chapter, examples, tasks, project, build/vet/test, telemetry checks.
-- [ ] 16: chapter, examples, tasks, project, build/vet/test, authorization checks.
-- [ ] 17: chapter, examples, tasks, project, build/vet/test/race.
-- [ ] 18: chapter, examples, tasks, project, build/vet/test, benchmark evidence.
-- [ ] 19: chapter, examples, tasks, project, build/vet/test, Docker/CI checks.
-- [ ] 20: capstone spec, implementation, tests/race/coverage, compose smoke test.
-- [ ] Final audit: all modules build/vet/test; all chapter/project templates checked; links and expected output checked.
+- [x] 15: chapter, examples, tasks, project, Go 1.23.12 build/vet/test/race, snippet mirror, telemetry/health/readiness checks. Test exporter used; external collector export unverified by design.
+- [x] 16: chapter, examples, tasks, project, Go 1.23.12 build/vet/test/race, snippet mirror, example outputs, authorization and refresh replay checks.
+- [x] 17: chapter, examples, tasks, project, Go 1.23.12 build/vet/test/race, five snippets/outputs; idempotency and failed-publication retention verified.
+- [x] 18: chapter, examples, tasks, project, Go 1.23.12 build/vet/test/race, snippet mirror, benchmark comparison and CLI output.
+- [x] 19: chapter, examples, tasks, project, Go 1.23.12 build/vet/test/race, snippet mirror, Docker Compose health/version smoke. Remote GitHub Actions, golangci-lint, and govulncheck service execution are unverified in this environment.
+- [x] 20: capstone spec, implementation, Go 1.23.12 build/vet/test/race, Testcontainers integration (including 100 parallel transfers), domain/service coverage, snippet mirror, alternate-port Compose smoke, API idempotency/balance/history smoke. Native DATABASE_URL path and remote CI/vulnerability scans remain unverified in this environment.
+- [x] Final audit: repository-wide verify.sh, snippet mirror check, capstone integration/race, example outputs, local-link audit, and Compose/API smoke completed. Native PostgreSQL via DATABASE_URL, remote GitHub Actions, golangci-lint, and govulncheck execution remain unverified in this environment.
 
 ## Verification log
 
@@ -134,3 +134,16 @@ Chapter 12 Standard Library Essentials: six snippets matched; examples, reporter
 Chapter 13 Building HTTP Services: five snippets matched; examples, notes starter, and reference passed Go 1.23.12 build/vet/test/race. Tests cover CRUD, strict/oversized requests, request IDs, and parallel unique IDs. Example outputs and a local server health/create/fetch smoke flow passed; the server stopped gracefully. OpenAPI route coverage was reviewed.
 
 Chapter 14 Databases: four Go snippets matched. Examples, learner starter, and reference passed Go 1.23.12 build/vet/test/race. Pool, parameter, and transaction outputs matched. Both opt-in PostgreSQL 16 Testcontainers checks passed against Docker 29.10.2, including repository CRUD after applying the migration. Native PostgreSQL via DATABASE_URL remains unverified in this environment because DATABASE_URL is absent and native PostgreSQL tools are unavailable. pgx v5.7.6 and Testcontainers v0.38.0 are pinned in Go 1.23 modules.
+
+Chapter 15 Configuration, Logging and Observability: five Go snippets matched and outputs were checked. Examples, observable-notes starter, and reference passed Go 1.23.12 build/vet/test/race. Tests verify config defaults/validation, request IDs, bounded Prometheus labels, JSON request logs, readiness behavior, and an in-memory exported OpenTelemetry span. External OTLP collector export is unverified because the reference intentionally wires no exporter.
+
+Chapter 16 Security and Authentication: five Go snippets matched and outputs were run. The auth-service starter, examples, and reference passed Go 1.23.12 build/vet/test/race. Tests cover Argon2id credentials, generic login failures, validated JWTs, role denial, strict JSON, 413 request-size handling, refresh-token rotation, and concurrent single-use replay. JWT v5.2.2 and x/crypto v0.37.0 dependencies were checked against the Go 1.23 floor. Persistent sessions, production rate limiting, key-manager integration, and external govulncheck scanning are unverified in this environment / production extensions.
+
+Chapter 17 Architecture: all three modules passed Go 1.23.12 build/vet/test/race. Five examples ran with expected output. Reference tests verify replay, payload conflict, atomic single outbox event, failure retention, and successful acknowledgment. Database-backed delivery is a capstone concern.
+
+
+Chapter 19 Shipping Go: Go 1.23.12 build/vet/test/race passed for starter, reference, and examples. Snippets and outputs matched. Multi-stage images built, Compose health/version smoke passed; the default host port was occupied, so the final smoke used temporary host ports. Remote CI, lint, and vulnerability services are unverified in this environment.
+
+Chapter 20 Ledgerly: capstone implementation builds and passes Go 1.23.12 build/vet/test/race. Testcontainers PostgreSQL integration passed normally and under race, covering versioned migrations, funding idempotency, customer funding history, 100 parallel transfers with 50 successes and no overdraft, balanced postings, replay, and payload conflict. Domain coverage is 100% and service coverage is 90%. Snippets and outputs matched. Compose built and ran API, worker, PostgreSQL, and NATS; /health, /ready, registration/login, account funding, transfer replay/conflict, balances, and cursor history passed using temporary host ports because 5432 was occupied. Native DATABASE_URL testing, remote CI, golangci-lint, and govulncheck execution are unverified in this environment.
+
+Final audit: scripts/verify.sh and scripts/check-snippets.sh passed across the repository. All Go modules build, vet, test, and race-check successfully under Go 1.23.12. Local chapter links and expected runnable outputs were checked.

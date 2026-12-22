@@ -1,0 +1,160 @@
+openapi: 3.1.0
+info:
+  title: Ledgerly API
+  version: 1.0.0
+  description: Tenant-scoped money API. Amounts are integer minor units and never floating point.
+servers:
+  - url: http://localhost:8080
+paths:
+  /health:
+    get:
+      security: []
+      responses:
+        '200': {description: Process is alive}
+  /ready:
+    get:
+      security: []
+      responses:
+        '200': {description: PostgreSQL and NATS are reachable}
+        '503': {description: A required dependency is unavailable}
+  /metrics:
+    get:
+      security: []
+      responses:
+        '200': {description: Prometheus exposition}
+  /v1/auth/register:
+    post:
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RegisterRequest'}
+      responses:
+        '201': {description: Tenant and first administrator created}
+        '400': {description: Invalid registration}
+        '409': {description: Registration conflict}
+  /v1/auth/login:
+    post:
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Credentials'}
+      responses:
+        '200': {description: Access and refresh tokens}
+        '401': {description: Invalid credentials}
+  /v1/auth/refresh:
+    post:
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [refresh_token], properties: {refresh_token: {type: string}}}
+      responses:
+        '200': {description: Rotated tokens}
+        '401': {description: Invalid, expired, or replayed refresh token}
+  /v1/accounts:
+    post:
+      security: [{BearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currency]
+              properties:
+                currency: {type: string, pattern: '^[A-Z]{3}$'}
+                opening_balance_minor: {type: integer, format: int64, minimum: 0}
+      responses:
+        '201': {description: Account created; positive opening balance is a double-entry funding posting}
+        '200': {description: Idempotent replay}
+        '409': {description: Idempotency key conflict}
+  /v1/accounts/{id}:
+    get:
+      security: [{BearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/AccountID'}]
+      responses:
+        '200': {description: Tenant-visible account}
+        '404': {description: Account not found in caller scope}
+  /v1/accounts/{id}/balance:
+    get:
+      security: [{BearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/AccountID'}]
+      responses:
+        '200': {description: Current integer minor-unit projection}
+  /v1/transfers:
+    post:
+      security: [{BearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [from_account_id, to_account_id, currency, amount_minor]
+              properties:
+                from_account_id: {type: string, format: uuid}
+                to_account_id: {type: string, format: uuid}
+                currency: {type: string, pattern: '^[A-Z]{3}$'}
+                amount_minor: {type: integer, format: int64, exclusiveMinimum: 0}
+      responses:
+        '201': {description: Transfer committed with two ledger postings}
+        '200': {description: Idempotent replay}
+        '400': {description: Invalid transfer}
+        '403': {description: Role or account ownership denied}
+        '409': {description: Insufficient funds or idempotency payload mismatch}
+  /v1/transfers/{id}:
+    get:
+      security: [{BearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/TransferID'}]
+      responses:
+        '200': {description: Transfer in caller tenant}
+        '404': {description: Transfer not found in caller scope}
+  /v1/accounts/{id}/transactions:
+    get:
+      security: [{BearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/AccountID'}
+        - {name: cursor, in: query, schema: {type: string}}
+      responses:
+        '200': {description: Descending cursor page ordered by timestamp and UUID}
+  /v1/webhooks:
+    post:
+      security: [{BearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [url, secret], properties: {url: {type: string, format: uri, pattern: '^https://'}, secret: {type: string, minLength: 32}}}
+      responses:
+        '201': {description: Encrypted endpoint registered}
+        '400': {description: Invalid destination or secret}
+  /v1/audit-logs:
+    get:
+      security: [{BearerAuth: []}]
+      responses:
+        '200': {description: Admin/auditor audit page}
+        '403': {description: Role denied}
+components:
+  securitySchemes:
+    BearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
+  parameters:
+    IdempotencyKey: {name: Idempotency-Key, in: header, required: true, schema: {type: string, minLength: 8, maxLength: 200}}
+    AccountID: {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    TransferID: {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [organization, email, password]
+      properties: {organization: {type: string, minLength: 1, maxLength: 120}, email: {type: string, format: email}, password: {type: string, minLength: 12, maxLength: 256}}
+    Credentials:
+      type: object
+      required: [email, password]
+      properties: {email: {type: string, format: email}, password: {type: string}}

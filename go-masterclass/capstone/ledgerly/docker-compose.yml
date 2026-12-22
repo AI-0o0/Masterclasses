@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ledgerly
+      POSTGRES_PASSWORD: local-ledgerly-only
+      POSTGRES_DB: ledgerly
+    ports: ["5432:5432"]
+    volumes: ["ledgerly-postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ledgerly -d ledgerly"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  nats:
+    image: nats:2.10-alpine
+    command: ["-js", "-m", "8222", "-sd", "/data"]
+    ports: ["4222:4222", "8222:8222"]
+    volumes: ["ledgerly-nats:/data"]
+  api:
+    build:
+      context: .
+      target: api
+    environment:
+      HTTP_ADDR: ":8080"
+      DATABASE_URL: postgres://ledgerly:local-ledgerly-only@postgres:5432/ledgerly?sslmode=disable
+      NATS_URL: nats://nats:4222
+      JWT_SECRET: local-only-change-this-signing-key-before-deployment
+      WEBHOOK_ENCRYPTION_KEY: local-only-change-this-webhook-encryption-key
+    ports: ["8080:8080"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      nats: {condition: service_started}
+  worker:
+    build:
+      context: .
+      target: worker
+    environment:
+      DATABASE_URL: postgres://ledgerly:local-ledgerly-only@postgres:5432/ledgerly?sslmode=disable
+      NATS_URL: nats://nats:4222
+      JWT_SECRET: local-only-change-this-signing-key-before-deployment
+      WEBHOOK_ENCRYPTION_KEY: local-only-change-this-webhook-encryption-key
+    depends_on:
+      postgres: {condition: service_healthy}
+      nats: {condition: service_started}
+volumes:
+  ledgerly-postgres:
+  ledgerly-nats:
