@@ -186,6 +186,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"time"
 )
@@ -208,12 +209,14 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", healthHandler)
 	mux.HandleFunc("GET /ready", readyHandler(func(context.Context) error { return nil }))
+	fmt.Println("health and readiness routes registered")
 }
 ~~~
 
 Expected behavior:
 
 ~~~text
+health and readiness routes registered
 GET /health -> 200 {"status":"ok"}
 GET /ready when a dependency check fails -> 503 Service Unavailable
 ~~~
