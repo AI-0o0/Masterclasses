@@ -1,0 +1,50 @@
+{
+  "calculations": [
+    {
+      "id": "ch02.amdahl_eight_workers",
+      "inputs": {"serial_fraction": 0.1, "parallel_fraction": 0.9, "worker_count": 8},
+      "expression": "1 / (serial_fraction + parallel_fraction / worker_count)",
+      "expected": 4.7058823529,
+      "result_name": "amdahl_speedup_eight_workers",
+      "units": "x",
+      "display_tolerance": 0.0001,
+      "assumptions": ["10 percent of original elapsed time is serial", "90 percent is ideally parallelizable", "eight workers have no added coordination or resource cost"]
+    },
+    {
+      "id": "ch02.amdahl_infinite_workers",
+      "inputs": {"serial_fraction": 0.1},
+      "expression": "1 / serial_fraction",
+      "expected": 10,
+      "result_name": "amdahl_limit_infinite_workers",
+      "units": "x",
+      "assumptions": ["10 percent of original elapsed time is serial", "worker count tends to infinity in Amdahl's ideal model"]
+    },
+    {
+      "id": "ch02.bottleneck_baseline_capacity",
+      "inputs": {"api_capacity": 6000, "database_capacity": 2400, "cache_capacity": 8000},
+      "expression": "min(api_capacity, database_capacity, cache_capacity)",
+      "expected": 2400,
+      "result_name": "baseline_path_capacity",
+      "units": "requests/s",
+      "assumptions": ["capacities measured for the same request class and service boundary", "stages are serial and their sustainable capacities do not share a hidden resource"]
+    },
+    {
+      "id": "ch02.bottleneck_after_api_cache_scale",
+      "inputs": {"api_capacity": 12000, "database_capacity": 2400, "cache_capacity": 16000},
+      "expression": "min(api_capacity, database_capacity, cache_capacity)",
+      "expected": 2400,
+      "result_name": "path_capacity_after_api_cache_scale",
+      "units": "requests/s",
+      "assumptions": ["API and cache capacities double while the database remains unchanged", "capacities measured for the same request class", "no shared-resource or coordination ceiling is modeled"]
+    },
+    {
+      "id": "ch02.bottleneck_after_all_scale",
+      "inputs": {"api_capacity": 12000, "database_capacity": 4800, "cache_capacity": 16000},
+      "expression": "min(api_capacity, database_capacity, cache_capacity)",
+      "expected": 4800,
+      "result_name": "path_capacity_after_all_scale",
+      "units": "requests/s",
+      "assumptions": ["API, database, and cache sustainable capacities double", "capacities measured for the same request class", "no shared-resource or coordination ceiling is modeled"]
+    }
+  ]
+}

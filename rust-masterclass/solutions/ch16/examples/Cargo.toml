@@ -1,0 +1,24 @@
+[package]
+name = "ch16-database-examples"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+
+[dependencies]
+sqlx = { version = "=0.8.6", default-features = false, features = ["postgres", "runtime-tokio-rustls"] }
+
+[[example]]
+name = "pool_settings"
+path = "pool_settings.rs"
+[[example]]
+name = "bind_parameters"
+path = "bind_parameters.rs"
+[[example]]
+name = "stable_lock_order"
+path = "stable_lock_order.rs"
+[[example]]
+name = "cursor_query"
+path = "cursor_query.rs"
+[[example]]
+name = "optimistic_update"
+path = "optimistic_update.rs"

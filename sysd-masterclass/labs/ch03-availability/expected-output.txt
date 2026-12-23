@@ -1,0 +1,4 @@
+Seeded trials per model: 100000
+Serial four-stage path: 99830/100000 = 99.8300%
+Two zones plus required router: 99937/100000 = 99.9370%
+Two zones with common-cause event: 99955/100000 = 99.9550%

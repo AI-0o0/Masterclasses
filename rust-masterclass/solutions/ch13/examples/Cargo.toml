@@ -1,0 +1,13 @@
+[package]
+name = "ch13-examples-stdlib"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+
+[[example]]
+name = "future_poll"
+path = "future_poll.rs"
+
+[[bin]]
+name = "read_poll"
+path = "../tasks/read_poll.rs"

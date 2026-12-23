@@ -1,0 +1,2 @@
+SHELL=/not-the-current-interpreter
+parser=bash

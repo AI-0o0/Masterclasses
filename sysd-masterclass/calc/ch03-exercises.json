@@ -1,0 +1,32 @@
+{
+  "calculations": [
+    {
+      "id": "ch03.exercise01_error_budget_requests",
+      "inputs": {"slo_fraction": 0.9995, "eligible_requests": 8000000},
+      "expression": "(1 - slo_fraction) * eligible_requests",
+      "expected": 4000,
+      "result_name": "exercise_allowed_unsuccessful_requests",
+      "units": "requests",
+      "assumptions": ["99.95 percent request-based target", "8,000,000 eligible requests in the seven-day window"]
+    },
+    {
+      "id": "ch03.exercise02_serial_availability",
+      "inputs": {"service_a": 0.9999, "service_b": 0.999, "service_c": 0.9995, "percent_per_fraction": 100},
+      "expression": "service_a * service_b * service_c * percent_per_fraction",
+      "expected": 99.840064995,
+      "result_name": "exercise_serial_availability_pct",
+      "units": "%",
+      "display_tolerance": 0.0001,
+      "assumptions": ["all three services required and modeled independent", "availabilities are 99.99, 99.90, and 99.95 percent"]
+    },
+    {
+      "id": "ch03.exercise03_shared_identity_baseline",
+      "inputs": {"zone_a": 0.999, "zone_b": 0.999, "identity": 0.9995, "percent_per_fraction": 100},
+      "expression": "(1 - (1 - zone_a) * (1 - zone_b)) * identity * percent_per_fraction",
+      "expected": 99.94990005,
+      "result_name": "exercise_redundant_zones_with_identity_pct",
+      "units": "%",
+      "assumptions": ["two independent 99.9 percent zones with one zone sufficient", "required independent shared identity availability 99.95 percent"]
+    }
+  ]
+}

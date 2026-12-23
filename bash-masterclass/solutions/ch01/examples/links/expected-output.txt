@@ -1,0 +1,3 @@
+hard link refers to the same file identity
+symbolic link resolves to the target
+all three paths currently read: release 7 release 7 release 7 

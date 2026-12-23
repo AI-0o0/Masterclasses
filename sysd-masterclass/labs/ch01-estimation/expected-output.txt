@@ -1,0 +1,7 @@
+scenario=relay
+ingest average=13.89 events/s; peak=83.33 events/s
+status ratio=10.0 reads/write; average reads=138.89 reads/s
+storage raw=30.00 GB/day; 90d logical=2.70 TB; planning=9.72 TB
+delivery peak=500.00 attempts/s; wire=115.00 Mbps
+mean in-flight=150 requests
+power-of-two upper bound=17592186044416 bytes (2^44)

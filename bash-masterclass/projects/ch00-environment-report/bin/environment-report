@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Description: Report Bash mode and selected tool availability.
+# Usage: environment-report [--help]
+# Exit codes: 0 success/help; 1 internal failure; 2 usage error.
+
+usage() {
+  printf 'Usage: environment-report [--help]\n'
+}
+
+report_tool() {
+  local name=$1
+  if command -v "$name" >/dev/null 2>&1; then
+    printf '%s=present\n' "$name"
+  else
+    printf '%s=missing\n' "$name"
+  fi
+}
+
+main() {
+  set -uo pipefail
+  if (($# > 0)); then
+    if (($# == 1)) && [[ $1 == --help ]]; then
+      usage
+      return 0
+    fi
+    usage >&2
+    return 2
+  fi
+  printf 'bash_version=%s\n' "$BASH_VERSION"
+  if [[ $- == *i* ]]; then
+    printf 'interactive=yes\n'
+  else
+    printf 'interactive=no\n'
+  fi
+  if shopt -q login_shell; then
+    printf 'login_shell=yes\n'
+  else
+    printf 'login_shell=no\n'
+  fi
+  report_tool awk
+  report_tool jq
+  report_tool shellcheck
+  report_tool shfmt
+  report_tool bats
+}
+
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  main "$@"
+fi

@@ -1,0 +1,3 @@
+plain interactive=no login=no
+login interactive=no login=yes
+interactive interactive=yes login=no

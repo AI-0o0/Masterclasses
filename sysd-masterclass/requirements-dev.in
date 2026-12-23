@@ -1,0 +1,4 @@
+# Pinned Python development tools; labs remain standard-library-only.
+mypy==1.19.1
+pip-audit==2.10.1
+ruff==0.17.8

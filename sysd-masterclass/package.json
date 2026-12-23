@@ -1,0 +1,15 @@
+{
+  "name": "system-design-masterclass",
+  "private": true,
+  "description": "Pinned tooling used to validate Mermaid diagrams in the course documentation",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "verify:diagrams": "bash scripts/check-diagrams.sh"
+  },
+  "devDependencies": {
+    "@mermaid-js/mermaid-cli": "12.2.0",
+    "puppeteer": "25.19.0"
+  }
+}

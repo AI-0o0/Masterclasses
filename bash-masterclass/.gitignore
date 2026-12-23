@@ -1,0 +1,10 @@
+# Local downloaded tools and isolated worker checkouts are not course source.
+.tools/
+.worktrees/
+.DS_Store
+*.swp
+*.swo
+*.log
+coverage/
+.shellcheck-cache/
+__pycache__/

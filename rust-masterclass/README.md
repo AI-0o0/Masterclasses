@@ -4,9 +4,9 @@ A practice-first course for programmers learning Rust and building toward produc
 
 ## Prerequisites and environment
 
-You should understand variables, loops, functions, and basic command-line use. Install Rust with rustup, then use Chapter 00 to check rustc, Cargo, rustfmt, and Clippy. The approved edition is **Rust 2024**. This checkout is **tested on Rust 1.100.1**. A dependency-compatible MSRV is not claimed yet: crates.io is unreachable, so dependency `rust-version` fields cannot be inspected.
+You should understand variables, loops, functions, and basic command-line use. Install Rust with rustup, then use Chapter 00 to check rustc, Cargo, rustfmt, and Clippy. The approved edition is **Rust 2024**. This checkout is **tested on Rust 1.100.1**. A dependency-compatible MSRV is not claimed yet; inspect resolved dependency `rust-version` metadata before setting one.
 
-The current environment cannot resolve crates.io, cannot access the Docker daemon, and has no PostgreSQL tools on PATH. The initial authoring stage is limited to standard-library chapters. See [VERIFY_LOCALLY.md](VERIFY_LOCALLY.md) for exact commands to rerun blocked checks.
+The initial sandbox could not resolve crates.io; approved Cargo access later fetched dependencies, and Chapters 14–15 have dependency-backed checks. Docker daemon access and PostgreSQL tools remain unavailable. Chapters 16–23 are currently incomplete drafts. See [VERIFY_LOCALLY.md](VERIFY_LOCALLY.md) for exact commands to rerun blocked checks.
 
 ## How to study
 
@@ -14,7 +14,7 @@ Read chapters in order, run every example, complete mid-chapter tasks before rea
 
 ## Roadmap and estimated hours
 
-Estimates include reading, tasks, and projects. Chapters 00–23 are written. Chapters 13–23 contain explicit written, unverified markers for dependency-backed material blocked by the local environment.
+Estimates include reading, tasks, and projects. Chapters 00–15 have verified teaching/reference work. Chapters 16–22 are incomplete drafts and Ledgerly remains unimplemented; see `PROGRESS.md` for the handoff.
 
 | # | Chapter | Hours | Project |
 |---:|---|---:|---|

@@ -1,0 +1,43 @@
+{
+  "calculations": [
+    {
+      "id": "ch01.url_shortener_peak_qps",
+      "inputs": {"redirects_per_day": 10000000, "seconds_per_day": 86400, "peak_factor": 10},
+      "expression": "redirects_per_day / seconds_per_day * peak_factor",
+      "expected": 1157.4074074074,
+      "result_name": "url_shortener_peak_redirect_qps",
+      "units": "redirects/s",
+      "display_tolerance": 0.0001,
+      "assumptions": ["10,000,000 redirects per 24-hour day", "uniform daily average", "provisional peak is ten times the average"]
+    },
+    {
+      "id": "ch01.chat_peak_delivery_attempts",
+      "inputs": {"daily_active_users": 500000, "messages_per_user_per_day": 20, "seconds_per_day": 86400, "peak_factor": 6, "recipients_per_message": 8},
+      "expression": "daily_active_users * messages_per_user_per_day / seconds_per_day * peak_factor * recipients_per_message",
+      "expected": 5555.5555555556,
+      "result_name": "chat_peak_delivery_attempts",
+      "units": "attempts/s",
+      "display_tolerance": 0.0001,
+      "assumptions": ["500,000 daily active users", "20 messages per user per day", "uniform daily average", "provisional peak is six times the average", "eight recipient delivery attempts per message on average", "retries and hot group chats are excluded"]
+    },
+    {
+      "id": "ch01.object_storage_30d_logical_tb",
+      "inputs": {"objects_per_day": 100000, "megabytes_per_object": 5, "bytes_per_megabyte": 1000000, "retention_days": 30, "bytes_per_tb": 1000000000000},
+      "expression": "objects_per_day * megabytes_per_object * bytes_per_megabyte * retention_days / bytes_per_tb",
+      "expected": 15,
+      "result_name": "object_storage_30d_logical",
+      "units": "TB",
+      "assumptions": ["100,000 uploads per day", "5 decimal MB per object", "constant upload rate for 30 days", "logical bytes only; replicas and metadata excluded"]
+    },
+    {
+      "id": "ch01.payment_peak_transfer_tps",
+      "inputs": {"transfers_per_day": 2000000, "seconds_per_day": 86400, "peak_factor": 8},
+      "expression": "transfers_per_day / seconds_per_day * peak_factor",
+      "expected": 185.1851851852,
+      "result_name": "payment_peak_transfer_tps",
+      "units": "transfers/s",
+      "display_tolerance": 0.0001,
+      "assumptions": ["2,000,000 API transfers per 24-hour day", "uniform daily average", "provisional peak is eight times the average", "internal ledger postings and retries are excluded"]
+    }
+  ]
+}

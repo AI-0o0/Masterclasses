@@ -1,0 +1,77 @@
+{
+  "calculations": [
+    {
+      "id": "ch03.monthly_error_budget_minutes",
+      "inputs": {"slo_fraction": 0.999, "minutes_per_month": 43200},
+      "expression": "(1 - slo_fraction) * minutes_per_month",
+      "expected": 43.2,
+      "result_name": "monthly_error_budget_minutes",
+      "units": "minutes",
+      "assumptions": ["99.9 percent time-weighted monthly target", "30-day month at 24 hours/day and 60 minutes/hour", "all minutes equally weighted; request-based SLO has a separate denominator"]
+    },
+    {
+      "id": "ch03.serial_checkout_availability",
+      "inputs": {"api": 0.9999, "pricing": 0.9998, "inventory": 0.9995, "payment": 0.999},
+      "expression": "api * pricing * inventory * payment * 100",
+      "expected": 99.820096982001,
+      "result_name": "serial_checkout_availability_pct",
+      "units": "%",
+      "display_tolerance": 0.0001,
+      "assumptions": ["API 99.99 percent, Pricing 99.98 percent, Inventory 99.95 percent, Payment 99.90 percent", "all four stages required", "independent availability events for this baseline"]
+    },
+    {
+      "id": "ch03.parallel_two_zone_availability",
+      "inputs": {"zone_a_availability": 0.999, "zone_b_availability": 0.999, "percent_per_fraction": 100},
+      "expression": "(1 - (1 - zone_a_availability) * (1 - zone_b_availability)) * percent_per_fraction",
+      "expected": 99.9999,
+      "result_name": "two_zone_parallel_availability_pct",
+      "units": "%",
+      "assumptions": ["two independent zones each have 99.9 percent availability", "one zone is sufficient", "router and shared dependencies excluded"]
+    },
+    {
+      "id": "ch03.parallel_with_router_availability",
+      "inputs": {"parallel_zone_fraction": 0.999999, "router_availability": 0.9995, "percent_per_fraction": 100},
+      "expression": "parallel_zone_fraction * router_availability * percent_per_fraction",
+      "expected": 99.94990005,
+      "result_name": "redundant_path_with_router_pct",
+      "units": "%",
+      "assumptions": ["two-zone parallel fraction is 0.999999", "required router availability is 99.95 percent", "router independent of both zone paths"]
+    },
+    {
+      "id": "ch03.mtbf_mttr_availability",
+      "inputs": {"mtbf_hours": 720, "mttr_hours": 6, "percent_per_fraction": 100},
+      "expression": "mtbf_hours / (mtbf_hours + mttr_hours) * percent_per_fraction",
+      "expected": 99.17355371900827,
+      "result_name": "modeled_component_availability_pct",
+      "units": "%",
+      "assumptions": ["MTBF 720 hours and MTTR 6 hours", "simple repair cycle with no overlapping or correlated faults"]
+    },
+    {
+      "id": "ch03.faster_repair_availability",
+      "inputs": {"mtbf_hours": 720, "mttr_hours": 1, "percent_per_fraction": 100},
+      "expression": "mtbf_hours / (mtbf_hours + mttr_hours) * percent_per_fraction",
+      "expected": 99.86130374479889,
+      "result_name": "modeled_one_hour_mttr_availability_pct",
+      "units": "%",
+      "assumptions": ["MTBF 720 hours and MTTR reduced to 1 hour", "simple repair cycle with no overlapping or correlated faults"]
+    },
+    {
+      "id": "ch03.mission_reliability",
+      "inputs": {"interval_survival_probability": 0.999, "intervals": 100, "percent_per_fraction": 100},
+      "expression": "interval_survival_probability ** intervals * percent_per_fraction",
+      "expected": 90.47921471137089,
+      "result_name": "modeled_100_hour_reliability_pct",
+      "units": "%",
+      "assumptions": ["each one-hour interval has independent 0.1 percent failure probability", "100 successive one-hour intervals", "discrete interval model; not a continuous hazard model"]
+    },
+    {
+      "id": "ch03.common_cause_redundancy",
+      "inputs": {"common_cause_probability": 0.0005, "local_failure_probability": 0.001, "percent_per_fraction": 100},
+      "expression": "(1 - common_cause_probability) * (1 - local_failure_probability ** 2) * percent_per_fraction",
+      "expected": 99.94990005,
+      "result_name": "parallel_with_common_cause_pct",
+      "units": "%",
+      "assumptions": ["shared event disables both paths with probability 0.05 percent per modeled interval", "otherwise each path independently fails locally with probability 0.1 percent", "one path is sufficient and router is excluded"]
+    }
+  ]
+}

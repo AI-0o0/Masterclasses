@@ -1,0 +1,2 @@
+copied and renamed a filename containing spaces
+removed only the selected file

@@ -1,0 +1,111 @@
+{
+  "calculations": [
+    {
+      "id": "ch03.project_error_budget_requests",
+      "inputs": {"slo_fraction": 0.9995, "public_requests_per_day": 1000000, "checkout_request_fraction": 0.20, "days_in_window": 28},
+      "expression": "(1 - slo_fraction) * public_requests_per_day * checkout_request_fraction * days_in_window",
+      "expected": 2800,
+      "result_name": "project_allowed_unsuccessful_attempts",
+      "units": "attempts",
+      "assumptions": ["99.95 percent request-based target", "1,000,000 distinct public requests/day and 20 percent checkout mix", "28-day window; retries excluded from this scenario denominator"]
+    },
+    {
+      "id": "ch03.project_average_request_rate",
+      "inputs": {"public_requests_per_day": 1000000, "seconds_per_day": 86400},
+      "expression": "public_requests_per_day / seconds_per_day",
+      "expected": 11.5740740741,
+      "result_name": "project_average_request_rate",
+      "units": "requests/s",
+      "display_tolerance": 0.0001,
+      "assumptions": ["1,000,000 public API requests/day", "86,400 seconds/day", "uniform day average, not a peak"]
+    },
+    {
+      "id": "ch03.project_peak_request_rate",
+      "inputs": {"daily_average_requests_per_second": 11.574074074074, "peak_factor": 5},
+      "expression": "daily_average_requests_per_second * peak_factor",
+      "expected": 57.87037037037,
+      "result_name": "project_peak_request_rate",
+      "units": "requests/s",
+      "display_tolerance": 0.0001,
+      "assumptions": ["uniform-average rate from 1,000,000 requests/day", "5x peak-to-average factor is an explicit scenario assumption"]
+    },
+    {
+      "id": "ch03.project_inventory_read_rate",
+      "inputs": {"peak_requests_per_second": 57.87037037037, "inventory_browse_fraction": 0.70},
+      "expression": "peak_requests_per_second * inventory_browse_fraction",
+      "expected": 40.509259259259,
+      "result_name": "project_inventory_reads_per_second",
+      "units": "reads/s",
+      "display_tolerance": 0.0001,
+      "assumptions": ["peak ingress is 5 times 1,000,000 requests/day divided by 86,400 seconds/day", "70 percent of public API mix is inventory browse"]
+    },
+    {
+      "id": "ch03.project_checkout_rate",
+      "inputs": {"peak_requests_per_second": 57.87037037037, "checkout_fraction": 0.20},
+      "expression": "peak_requests_per_second * checkout_fraction",
+      "expected": 11.574074074074,
+      "result_name": "project_checkout_attempts_per_second",
+      "units": "attempts/s",
+      "display_tolerance": 0.0001,
+      "assumptions": ["peak ingress is 5 times 1,000,000 requests/day divided by 86,400 seconds/day", "20 percent of public API mix is new checkout attempts"]
+    },
+    {
+      "id": "ch03.project_inventory_reservation_rate",
+      "inputs": {"peak_checkout_attempts_per_second": 11.574074074074, "reservation_calls_per_attempt": 1},
+      "expression": "peak_checkout_attempts_per_second * reservation_calls_per_attempt",
+      "expected": 11.574074074074,
+      "result_name": "project_inventory_reservations_per_second",
+      "units": "reservations/s",
+      "display_tolerance": 0.0001,
+      "assumptions": ["checkout rate derived from 1,000,000 public requests/day, 5x peak factor, 20 percent checkout mix, and 86,400 seconds/day", "one reservation call per checkout; retries excluded"]
+    },
+    {
+      "id": "ch03.project_order_write_rate",
+      "inputs": {"peak_checkout_attempts_per_second": 11.574074074074, "order_writes_per_attempt": 1},
+      "expression": "peak_checkout_attempts_per_second * order_writes_per_attempt",
+      "expected": 11.574074074074,
+      "result_name": "project_order_writes_per_second",
+      "units": "writes/s",
+      "display_tolerance": 0.0001,
+      "assumptions": ["checkout rate derived from 1,000,000 public requests/day, 5x peak factor, 20 percent checkout mix, and 86,400 seconds/day", "one durable baseline order write per checkout; later state transitions and retries are additional"]
+    },
+    {
+      "id": "ch03.project_status_rate",
+      "inputs": {"peak_requests_per_second": 57.87037037037, "status_fraction": 0.10},
+      "expression": "peak_requests_per_second * status_fraction",
+      "expected": 5.787037037037,
+      "result_name": "project_status_reads_per_second",
+      "units": "reads/s",
+      "display_tolerance": 0.0001,
+      "assumptions": ["peak ingress is 5 times 1,000,000 requests/day divided by 86,400 seconds/day", "10 percent of public API mix is order-status reads"]
+    },
+    {
+      "id": "ch03.project_payment_rate",
+      "inputs": {"peak_requests_per_second": 57.87037037037, "checkout_fraction": 0.20, "payment_calls_per_checkout": 1},
+      "expression": "peak_requests_per_second * checkout_fraction * payment_calls_per_checkout",
+      "expected": 11.574074074074,
+      "result_name": "project_payment_authorizations_per_second",
+      "units": "authorizations/s",
+      "display_tolerance": 0.0001,
+      "assumptions": ["peak public request rate is 57.8704 requests/s", "20 percent are checkout attempts", "each attempt makes one baseline payment authorization; retries excluded"]
+    },
+    {
+      "id": "ch03.project_two_zone_identity",
+      "inputs": {"zone_a": 0.999, "zone_b": 0.999, "identity": 0.9995, "percent_per_fraction": 100},
+      "expression": "(1 - (1 - zone_a) * (1 - zone_b)) * identity * percent_per_fraction",
+      "expected": 99.94990005,
+      "result_name": "project_two_zone_with_identity_pct",
+      "units": "%",
+      "assumptions": ["two independent 99.9 percent zones, one sufficient", "required independent identity service has 99.95 percent availability", "payment, inventory, routing and order-store dependencies excluded"]
+    },
+    {
+      "id": "ch03.project_common_cause_redundancy",
+      "inputs": {"common_cause_probability": 0.0005, "local_failure_probability": 0.001, "percent_per_fraction": 100},
+      "expression": "(1 - common_cause_probability) * (1 - local_failure_probability ** 2) * percent_per_fraction",
+      "expected": 99.94990005,
+      "result_name": "project_parallel_with_common_cause_pct",
+      "units": "%",
+      "assumptions": ["common event disables both paths with 0.05 percent probability per modeled interval", "otherwise each zone independently fails locally with 0.1 percent probability", "one zone is sufficient and router is excluded"]
+    }
+  ]
+}

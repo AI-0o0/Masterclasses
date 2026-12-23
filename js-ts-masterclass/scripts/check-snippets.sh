@@ -22,12 +22,22 @@ for chapter in sorted(chapter_root.rglob("*.md")):
             continue
         source = Path(match.group(1))
         index += 1
-        if index >= len(lines) or not re.match(r"^~~~[A-Za-z0-9_-]+$", lines[index]):
+        while index < len(lines) and not lines[index].strip():
+            index += 1
+        if index >= len(lines):
+            errors.append(f"{chapter}: source marker is not followed by a labeled code block")
+            continue
+        fence = lines[index][:3]
+        if (
+            fence not in ("~~~", chr(96) * 3)
+            or len(lines[index]) <= 3
+            or not re.fullmatch(r"[A-Za-z0-9_-]+", lines[index][3:])
+        ):
             errors.append(f"{chapter}: source marker is not followed by a labeled code block")
             continue
         index += 1
         block = []
-        while index < len(lines) and lines[index] != "~~~":
+        while index < len(lines) and lines[index] != fence:
             block.append(lines[index])
             index += 1
         if index == len(lines):

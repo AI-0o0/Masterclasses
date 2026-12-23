@@ -1,0 +1,25 @@
+{
+  "name": "ch28-shipping-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.15.1 <27"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsc && node --test test/*.test.js",
+    "lint": "eslint src test",
+    "format:check": "prettier --check src test package.json package-lock.json tsconfig.json README.md docker-compose.yml .github/workflows/ci.yml",
+    "build": "tsc",
+    "start": "node dist/api.js"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/pg": "8.15.6",
+    "typescript": "6.0.3"
+  }
+}

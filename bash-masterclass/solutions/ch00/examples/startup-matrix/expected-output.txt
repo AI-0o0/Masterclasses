@@ -1,0 +1,5 @@
+login-first-file=bash_profile
+login-fallback-file=bash_login
+login-last-fallback=profile
+interactive-nonlogin-rc=bashrc
+noninteractive-bash-env=bash_env

@@ -1,0 +1,50 @@
+[package]
+name = "ch14-examples"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+
+[dependencies]
+csv = "=1.3.1"
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+
+[dev-dependencies]
+clap = { version = "=4.5.45", features = ["derive"] }
+time = { version = "=0.3.36", features = ["formatting", "parsing"] }
+toml = "=0.9.5"
+regex = "=1.12.3"
+tracing = "=0.1.45"
+
+[[example]]
+name = "strict_json"
+path = "strict_json.rs"
+[[example]]
+name = "stream_csv"
+path = "stream_csv.rs"
+[[example]]
+name = "typed_config"
+path = "typed_config.rs"
+[[example]]
+name = "cli_args"
+path = "cli_args.rs"
+[[example]]
+name = "time_offsets"
+path = "time_offsets.rs"
+[[example]]
+name = "io_paths"
+path = "io_paths.rs"
+[[example]]
+name = "regex_tracing"
+path = "regex_tracing.rs"
+
+[[bin]]
+name = "task_unknown_json"
+path = "../tasks/unknown_json.rs"
+[[bin]]
+name = "task_row_limit"
+path = "../tasks/row_limit.rs"
+
+[[example]]
+name = "custom_minor_units"
+path = "custom_minor_units.rs"

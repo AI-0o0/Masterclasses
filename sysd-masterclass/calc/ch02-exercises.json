@@ -1,0 +1,32 @@
+{
+  "calculations": [
+    {
+      "id": "ch02.exercise01_payload_bandwidth",
+      "inputs": {"responses_per_second": 75, "average_bytes_per_response": 24000, "bits_per_byte": 8, "bits_per_mbps": 1000000},
+      "expression": "responses_per_second * average_bytes_per_response * bits_per_byte / bits_per_mbps",
+      "expected": 14.4,
+      "result_name": "exercise_payload_bandwidth_mbps",
+      "units": "Mbps",
+      "assumptions": ["75 completed responses/s", "24,000 average response-body bytes", "decimal Mbps; headers and other wire bytes excluded"]
+    },
+    {
+      "id": "ch02.exercise02_slow_branch_probability",
+      "inputs": {"branches": 20, "branch_meets_threshold_probability": 0.999, "percent_per_probability": 100},
+      "expression": "(1 - branch_meets_threshold_probability ** branches) * percent_per_probability",
+      "expected": 1.9811135170465288,
+      "result_name": "exercise_at_least_one_slow_branch_pct",
+      "units": "%",
+      "display_tolerance": 0.0001,
+      "assumptions": ["20 required independent branches", "each branch meets its threshold with probability 0.999", "aggregate exceeds the threshold if any branch exceeds it"]
+    },
+    {
+      "id": "ch02.exercise03_mean_jobs_in_system",
+      "inputs": {"arrival_rate_jobs_per_second": 4000, "mean_boundary_time_seconds": 0.08},
+      "expression": "arrival_rate_jobs_per_second * mean_boundary_time_seconds",
+      "expected": 320,
+      "result_name": "exercise_mean_jobs_in_system",
+      "units": "jobs",
+      "assumptions": ["stable mean arrival rate of 4,000 jobs/s", "80 ms converts to 0.08 seconds", "arrival rate and time use the same admission-through-completion boundary"]
+    }
+  ]
+}

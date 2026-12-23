@@ -1,0 +1,4 @@
+cd-kind=builtin
+printf-kind=builtin
+builtin-help=available
+awk=available

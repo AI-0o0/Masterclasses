@@ -1,0 +1,36 @@
+[package]
+name = "ch13-tokio-examples"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+
+[workspace]
+
+[dependencies]
+tokio = { version = "=1.44.2", features = ["rt-multi-thread", "macros", "sync", "time"] }
+
+[dev-dependencies]
+futures-util = "=0.3.31"
+
+[[example]]
+name = "join_set"
+path = "../join_set.rs"
+[[example]]
+name = "bounded_channel"
+path = "../bounded_channel.rs"
+[[example]]
+name = "select_timeout"
+path = "../select_timeout.rs"
+[[example]]
+name = "spawn_blocking"
+path = "../spawn_blocking.rs"
+[[example]]
+name = "sync_primitives"
+path = "../sync_primitives.rs"
+[[example]]
+name = "streams"
+path = "../streams.rs"
+
+[[bin]]
+name = "bounded_workers"
+path = "../../tasks/bounded_workers.rs"

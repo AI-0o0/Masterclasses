@@ -1,0 +1,29 @@
+{
+  "calculations": [
+    {
+      "id": "ch00.review_minutes_for_middle",
+      "inputs": {"total_minutes": 45, "requirements_minutes": 8, "deep_dive_minutes": 10, "failure_minutes": 5},
+      "expression": "total_minutes - requirements_minutes - deep_dive_minutes - failure_minutes",
+      "expected": 22,
+      "result_name": "review_minutes_for_middle",
+      "units": "minutes"
+    },
+    {
+      "id": "ch00.initial_adr_work_minutes",
+      "inputs": {"decisions": 12, "minutes_per_adr": 10},
+      "expression": "decisions * minutes_per_adr",
+      "expected": 120,
+      "result_name": "initial_adr_work_minutes",
+      "units": "minutes"
+    },
+    {
+      "id": "ch00.intercontinental_propagation_round_trip_ms",
+      "inputs": {"fiber_path_km": 6000, "propagation_km_per_second": 200000, "milliseconds_per_second": 1000, "direction_count": 2},
+      "expression": "fiber_path_km / propagation_km_per_second * milliseconds_per_second * direction_count",
+      "expected": 60,
+      "result_name": "illustrative_propagation_round_trip",
+      "units": "ms",
+      "assumptions": ["two sites are separated by an assumed 6,000 km fiber route", "propagation in fiber is approximated as 200,000 km/s", "the path is traversed once in each direction", "routing, queuing, switching, serialization, and processing time are excluded"]
+    }
+  ]
+}

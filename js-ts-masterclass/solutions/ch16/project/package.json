@@ -1,0 +1,19 @@
+{
+  "name": "ch16-validated-config",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.15.1 <27"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "eslint src test",
+    "format:check": "prettier --check src test types package.json tsconfig.json README.md",
+    "build": "tsc"
+  }
+}
