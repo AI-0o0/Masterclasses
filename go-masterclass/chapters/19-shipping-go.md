@@ -138,6 +138,123 @@ Use semantic versioning for public compatibility: patch for backward-compatible 
 
 Kubernetes is not a substitute for schema migration discipline, backups, secrets management, capacity planning, or an incident runbook. Keep deployment manifests explicit and use a rollout/rollback procedure that has been exercised.
 
+### 5. The Dockerfile, line by line
+
+Section 2 stated the rules; here is a complete image definition that follows them, with the reasoning attached to each choice so you can adapt it instead of copying blindly.
+
+~~~dockerfile
+# syntax=docker/dockerfile:1
+FROM golang:1.23-alpine AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath \
+    -ldflags "-s -w -X main.version=${VERSION:-dev}" \
+    -o /out/service ./cmd/service
+
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /out/service /service
+EXPOSE 8080
+USER nonroot:nonroot
+ENTRYPOINT ["/service"]
+~~~
+
+Copying go.mod and go.sum before the source keeps the dependency layer cached when only code changes, which is most builds. CGO_ENABLED=0 produces a static binary that runs on a distroless base with no shell, no package manager, and almost nothing for an attacker to use. The -trimpath flag removes local file paths from the binary, so stack traces do not leak your build machine layout and builds become reproducible. The exec-form ENTRYPOINT makes the Go process PID 1, so SIGTERM from the orchestrator reaches your graceful shutdown code instead of a shell that swallows it.
+
+Two honest tradeoffs. Distroless has no shell, so debugging inside the container means attaching tools from outside or shipping a debug variant; that inconvenience is the security benefit viewed from the other side. And a static binary cannot use cgo-based resolvers or plugins; if a dependency needs cgo, switch the runtime base to a minimal glibc image and say so in the README.
+
+Pair the Dockerfile with a .dockerignore that excludes .git, local binaries, test output, and any .env file. The build context is uploaded to the builder; anything in it can end up in a layer if a later COPY is careless, so treat the ignore file as part of the security boundary, not housekeeping.
+
+### 6. Graceful shutdown is part of shipping
+
+A deploy sends SIGTERM and then SIGKILL after a grace period. A service that ignores the first signal drops in-flight requests on every release. The pattern is small: listen for the signal, stop accepting new work, let active handlers finish within a deadline, then exit.
+
+~~~go
+package main
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+	"time"
+)
+
+func serve(ctx context.Context, server *http.Server) error {
+	errs := make(chan error, 1)
+	go func() { errs <- server.ListenAndServe() }()
+	select {
+	case err := <-errs:
+		return err
+	case <-ctx.Done():
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		return server.Shutdown(shutdownCtx)
+	}
+}
+
+func main() {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	server := &http.Server{Addr: "127.0.0.1:0", ReadHeaderTimeout: 5 * time.Second}
+	fmt.Printf("shutdown_clean=%t\n", serve(ctx, server) == nil)
+}
+~~~
+
+Expected output: shutdown_clean=true.
+
+In production the context comes from signal.NotifyContext with SIGINT and SIGTERM. Readiness should start failing as soon as shutdown begins, so the load balancer stops sending new requests while existing ones drain; liveness must keep succeeding, or the orchestrator restarts the pod mid-drain. That distinction is the practical payoff of the probe rules in Section 4.
+
+### 7. CI that mirrors local commands
+
+The workflow below runs the same checks a developer runs through the Makefile, so "works on my machine" and "green in CI" mean the same thing. Pin action versions, set a timeout so a hung job fails instead of burning minutes, and keep permissions read-only unless a job publishes artifacts.
+
+~~~yaml
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache: true
+      - name: Format check
+        run: test -z "$(gofmt -l .)"
+      - name: Vet and test
+        run: |
+          go vet ./...
+          go test -race ./...
+      - name: Build
+        run: go build ./...
+      - name: Vulnerability scan
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+~~~
+
+Order matters for feedback speed: formatting and vet fail in seconds, tests take longer, and the vulnerability scan needs the network. A release job belongs in a separate workflow triggered by tags, publishing the image and checksums only after the check job passes on that exact commit. Never rebuild from a moving branch for a release; tag first, then build the tag.
+
+### 8. Configuration, secrets, and migrations at deploy time
+
+Twelve-factor configuration is simple to state: everything that differs between environments arrives through environment variables or mounted files, validated at startup with a clear error naming the missing variable. A service that starts with a default database password is not convenient; it is an incident waiting for a forgotten override. Fail fast, before opening the listener, so the orchestrator reports a crash loop with a readable reason instead of routing traffic to a misconfigured pod.
+
+Secrets follow the same path with stricter handling: injected by the platform, never baked into the image, never printed in logs or startup banners, and rotatable without a code change. If a secret appears in a log line, treat it as compromised and rotate it; deleting the log is not remediation.
+
+Database migrations are the deploy step most likely to break rollback. Prefer expand-and-contract: first deploy adds the new column or table while old code still works, then code starts using it, then a later deploy removes the old shape. Each step is reversible, and the previous binary can run against the intermediate schema. A migration that renames a column in one step makes the old binary crash, which turns a bad deploy into a restore-from-backup event. Ledgerly's numbered migrations in the capstone follow this discipline.
+
+### 9. A release checklist you can reuse
+
+Before tagging: changelog entry written, version bumped by the semantic rules, migrations reviewed for expand-and-contract safety, and the rollback target identified by tag. During rollout: watch error rate and latency against the previous version, confirm readiness on new pods before old ones drain, and keep the previous image available. After rollout: verify the version endpoint reports the new build, check dashboards for the first traffic peak, and record anything surprising in the runbook while it is fresh.
+
+Rollback is a procedure, not a hope. Practice it on staging: deploy, roll back, confirm the old version serves and the schema still accepts it. The first time you run the procedure should not be during an incident.
+
 ## Chapter Project — Containerized Service with CI
 
 ### Overview and learning goals
@@ -231,6 +348,10 @@ Starter: [projects/ch19-shipping](../projects/ch19-shipping/README.md). Referenc
 - CI should fail on formatting, test, lint, build, and vulnerability errors.
 - Version APIs deliberately and practice rollback.
 - Keep readiness and liveness policies distinct.
+- Exec-form entrypoint plus graceful shutdown makes deploys drain instead of drop.
+- CI mirrors local Makefile commands, pinned and read-only by default.
+- Expand-and-contract migrations keep rollback possible.
+- Practice rollback before an incident needs it.
 
 ## Self-check quiz
 
@@ -239,6 +360,8 @@ Starter: [projects/ch19-shipping](../projects/ch19-shipping/README.md). Referenc
 3. Why should liveness avoid depending on a remote database?
 4. Which semantic version component changes for an incompatible API?
 5. Should a pull request from an untrusted fork receive deployment secrets?
+6. Why must the entrypoint be exec form for graceful shutdown to work?
+7. A migration renames a column in one step. Why does that break rollback, and what replaces it?
 
 <details><summary>Answers</summary>
 
@@ -247,6 +370,8 @@ Starter: [projects/ch19-shipping](../projects/ch19-shipping/README.md). Referenc
 3. Dependency outages can cause restart storms without fixing the dependency.
 4. The major version.
 5. No.
+6. The Go process becomes PID 1 and receives SIGTERM directly; a shell wrapper can swallow the signal.
+7. The previous binary expects the old name and crashes against the new schema. Expand-and-contract adds the new shape, migrates code, then removes the old shape in a later deploy.
 
 </details>
 
