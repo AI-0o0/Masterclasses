@@ -1,9 +1,7 @@
 use sqlx::{Postgres, QueryBuilder};
 
 fn main() {
-    let mut query = QueryBuilder::<Postgres>::new(
-        "SELECT id, title FROM notes WHERE tenant_id = ",
-    );
+    let mut query = QueryBuilder::<Postgres>::new("SELECT id, title FROM notes WHERE tenant_id = ");
     query
         .push_bind(41_i64)
         .push(" AND (created_at, id) > (")

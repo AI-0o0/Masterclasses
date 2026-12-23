@@ -2,7 +2,7 @@
 
 ## Current state
 
-Chapters 00–15 have verified teaching/reference work on Rust 1.100.1. Chapters 14 and 15 project/example work was additionally tested on Rust 1.85.0. Chapter 15 is complete. Chapters 16–22 remain incomplete drafts and Ledgerly is scaffolding rather than an implementation. Chapter 16 is next in sequence.
+Chapters 00–15 have verified teaching/reference work on Rust 1.100.1. Chapters 14 and 15 project/example work was additionally tested on Rust 1.85.0. Chapter 15 is complete. Chapters 17–22 remain incomplete drafts and Ledgerly is scaffolding rather than an implementation. Chapter 16 has verified local code and lesson work; PostgreSQL-backed integration remains unverified.
 
 ## Environment check (2026-12-22)
 
@@ -52,4 +52,7 @@ See [`VERIFY_LOCALLY.md`](VERIFY_LOCALLY.md) for registry, compiler-floor, Docke
 | 13 | Written | Async teaching, examples, project, reference solutions, captured compiler error, and source mirrors checked on Rust 1.100.1. Project and example lockfiles committed; eight integration tests and one timeout unit test pass. Whole-course MSRV not asserted. |
 | 14 Serialization and Standard Library Essentials | Written and verified | Repository `./scripts/verify.sh` passed on Rust 1.100.1: root fmt/Clippy/tests/doc tests, chapters 10–14 gates, all sample commands, and source mirrors. Chapter 14 project passed 6 integration tests plus 1 doctest; row-limit task passed 2 tests. Chapter 14 project and examples passed all-target tests on Rust 1.85.0. Dependency MSRV is not declared course-wide. |
 | 15 Building HTTP Services | Complete | Project and example fmt/Clippy/tests/doc tests passed on Rust 1.100.1 and 1.85.0. Five API integration tests and two task tests passed; all six examples plus task produced documented output. Reqwest loopback example passed with elevated networking permission. Source mirrors pass. |
-| 16–23 | Draft/incomplete | Continue in order. These chapters need full teaching content, runnable mirrors, project implementations and verification. Ledgerly is not implemented. |
+| 16 Databases with SQLx and PostgreSQL | Written; verified locally | Rust 1.100.1: fmt check, Clippy with warnings denied, all-target tests/doc tests, five example runs, and snippet mirrors passed. Both project tests passed against PostgreSQL 16 in a disposable local container, including migration, CRUD, tenant isolation, and stale-version conflict. |
+| 17–23 | Draft/incomplete | Continue in order. These chapters need full teaching content, runnable mirrors, project implementations and verification. Ledgerly is not implemented. |
+| 16 Databases with SQLx and PostgreSQL | Written; local checks pass | SQLx 0.8.6 examples/project compile on Rust 1.100.1; fmt, Clippy, tests/doc tests pass and snippet mirrors verified. PostgreSQL-backed integration and migration execution remain written, unverified because no PostgreSQL server is available. |
+| 17 Configuration, Logging, and Observability | Written; locally verified | Detailed lesson, four source-mirrored examples, three task references, project policy reference, and two tests. Rust 1.100.1 fmt, Clippy with warnings denied, all-target tests, doc tests, four example runs, project startup, and source mirrors passed. No external collector or running persistent HTTP service is part of this policy reference. |

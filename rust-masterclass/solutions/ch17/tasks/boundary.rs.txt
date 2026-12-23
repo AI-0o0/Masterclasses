@@ -1,1 +1,1 @@
-Written, unverified in this environment. Define the Chapter 17 boundary and compile after restoring dependencies.
+Configuration is parsed once at startup. Required inputs are validated and errors name keys, not secret values. The resulting typed Config is passed to service construction.

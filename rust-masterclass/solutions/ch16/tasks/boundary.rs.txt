@@ -1,1 +1,1 @@
-Written, unverified in this environment. Define the Chapter 16 boundary and compile after restoring dependencies.
+Pool budget exercise reference: two API replicas with max_connections=10 each consume 20 connections. Reserve 10 of a 30-connection database limit for migrations and operations; configure a finite acquisition timeout such as two seconds.

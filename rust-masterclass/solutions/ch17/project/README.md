@@ -1,3 +1,3 @@
-# Chapter 17 project — Observable persistent API
+# Chapter 17 reference — Observable API
 
-This project follows the complete specification in chapters/17-configuration-logging-and-observability.md. It is tracing, metrics, opentelemetry, and persistent-service integration are written, unverified in this environment.
+Run `cargo test` for config, readiness, and route-label policy checks. Set `DATABASE_URL=postgres://localhost/notes` and run `cargo run` to emit a structured startup event. This compact reference exercises the chapter's policy layer; it does not claim to implement the Chapter 16 HTTP server.

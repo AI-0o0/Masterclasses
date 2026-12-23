@@ -1,0 +1,22 @@
+[package]
+name = "ch17-observability-examples"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+
+[dependencies]
+tracing = "=0.1.45"
+tracing-subscriber = { version = "=0.3.20", features = ["fmt", "env-filter"] }
+
+[[example]]
+name = "typed_config"
+path = "typed_config.rs"
+[[example]]
+name = "request_span"
+path = "request_span.rs"
+[[example]]
+name = "metrics_cardinality"
+path = "metrics_cardinality.rs"
+[[example]]
+name = "health_readiness"
+path = "health_readiness.rs"

@@ -1,0 +1,13 @@
+[package]
+name = "ch16-persistent-notes"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+
+[dependencies]
+sqlx = { version = "=0.8.6", default-features = false, features = ["postgres", "runtime-tokio-rustls", "migrate", "macros"] }
+tokio = { version = "1.44", features = ["macros", "rt-multi-thread"] }
+
+[[test]]
+name = "repository"
+path = "tests/repository.rs"

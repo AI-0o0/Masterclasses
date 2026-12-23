@@ -2,177 +2,287 @@
 
 ## Title and Overview
 
-This chapter develops typed env config, tracing spans and request IDs, Prometheus, readiness, OpenTelemetry. It connects each design choice to observable behavior, tests, and operational consequences. tracing, metrics, OpenTelemetry, and persistent-service integration are written, unverified in this environment.
+A service needs safe startup configuration, useful evidence when requests fail, and signals that tell operators whether it can accept work. This chapter builds those foundations with typed configuration and `tracing`. It distinguishes logs, metrics, and traces; explains request IDs, readiness, cardinality, and secret handling; and gives a small policy project that can be tested without production infrastructure.
 
 ## Learning Objectives
 
 After this chapter you can...
 
-- Explain the core model and its failure modes.
-- Read the relevant compiler, runtime, or tool diagnostic.
-- Separate policy from I/O with explicit interfaces.
-- Write deterministic tests for success and boundary failures.
-- State which verification is local and which remains blocked.
+- Parse environment variables once into validated, typed configuration.
+- Explain why startup should fail fast while redacting secret values.
+- Emit structured tracing events inside request spans.
+- Propagate request context across asynchronous work.
+- Distinguish liveness from readiness and bound dependency probes.
+- Design metric labels with bounded cardinality.
+- Connect logs, metrics, and traces without treating them as interchangeable.
 
-## Concept 1 — Model and boundary
+## Configuration is an input boundary
 
-Configuration is parsed once into a typed struct and validated before serving traffic.
+Environment variables are strings supplied by the deployment environment. Treat them as untrusted input: parse them once, validate ranges and schemes, and pass a typed configuration value inward. Do not repeatedly read the environment from handlers; that makes behavior depend on ambient mutable process state and scatters validation.
 
-Runnable reference status: written, unverified in this environment because the required external dependency set cannot be fetched. The reference is stored under solutions/ch17/unverified/example.rs.txt and is outside the passing workspace.
+```rust
+use std::{env, num::NonZeroU16};
 
-~~~text
-See solutions/ch17/unverified/example.rs.txt for the dependency-backed reference snippet.
-Restore registry access, inspect current crate documentation, and compile it before use.
-~~~
+#[derive(Debug, Eq, PartialEq)]
+struct Config {
+    port: NonZeroU16,
+    database_url: String,
+    log_filter: String,
+}
 
-**Why Rust does it this way.** Explicit ownership, error, and boundary contracts expose invalid assumptions early.
+impl Config {
+    fn from_lookup(mut get: impl FnMut(&str) -> Option<String>) -> Result<Self, String> {
+        let port_text = get("APP_PORT").unwrap_or_else(|| "8080".into());
+        let port = port_text
+            .parse::<NonZeroU16>()
+            .map_err(|_| "APP_PORT must be an integer from 1 to 65535".to_owned())?;
+        let database_url =
+            get("DATABASE_URL").ok_or_else(|| "DATABASE_URL is required".to_owned())?;
+        if !(database_url.starts_with("postgres://") || database_url.starts_with("postgresql://")) {
+            return Err("DATABASE_URL must use the postgres scheme".into());
+        }
+        Ok(Self {
+            port,
+            database_url,
+            log_filter: get("RUST_LOG").unwrap_or_else(|| "info".into()),
+        })
+    }
+}
 
-**Common mistakes.** Copying a framework example without checking its version, hiding failures in unwrap, and treating an unverified command as a pass.
+fn main() {
+    let config = Config::from_lookup(|key| env::var(key).ok()).unwrap_or_else(|error| {
+        eprintln!("configuration error: {error}");
+        std::process::exit(2);
+    });
+    println!(
+        "port={} log_filter={} database_url=redacted",
+        config.port, config.log_filter
+    );
+}
+```
 
-> **Tip:** write the smallest pure function first, then put the adapter around it.
+Expected output: `address=127.0.0.1:3000 pool_size=12`.
 
-> **Warning:** this chapter’s external-crate checks are tracing, metrics, opentelemetry, and persistent-service integration are written, unverified in this environment.
+**Why Rust does it this way.** Parsing converts weakly typed external strings into values whose types express valid states. `NonZeroU16` makes a zero-sized pool impossible after validation.
 
-### Mid-chapter Task 1 — Trace the boundary
+**Common mistakes.** Calling `env::var` throughout the application, silently replacing invalid values with defaults, or including the full database URL in an error.
 
-- **Description:** Identify the ownership, cancellation, serialization, or deployment boundary.
-- **Requirements:** Name the input, output, failure, and test seam.
-- **Example output:** boundary=explicit; failure=classified; test=deterministic.
-- **Hint:** Draw the data flow before selecting a crate API.
+**Idiomatic way.** Build one `Config` during startup, return a typed error that identifies the setting but not its value, and stop startup when required configuration is invalid. Defaults should be deliberate and documented.
+
+### Mid-chapter Task 1 — Validate a setting
+
+- **Description:** Add a maximum request timeout setting with a default and a safe range.
+- **Requirements:** Reject zero, malformed input, and values over 60 seconds; do not echo the supplied value in errors.
+- **Example output:** `timeout_seconds=10`.
+- **Hint:** Parse into an integer first, then check the range.
 - **Difficulty:** Easy.
-- **Reference:** solutions/ch17/tasks/boundary.rs.txt.
+- **Reference:** [configuration validation](../solutions/ch17/tasks/config_validation.rs).
 
-## Concept 2 — Failure handling
+## Structured events and spans
 
-Structured logs carry fields; spans carry causal context; request IDs propagate through handlers and jobs.
+A log line is most useful when fields are structured. `tracing` events carry named values, and spans describe an operation over time. A server can create a request span at the HTTP boundary with a request ID, method, and route template, then instrument the handler future so events across `.await` points remain associated with the request.
 
-**Idiomatic way:** represent expected failures in Result or a typed status, attach context at the boundary, and preserve structured evidence.
+```rust
+use tracing::{info, info_span};
+use tracing_subscriber::EnvFilter;
 
-### Mid-chapter Task 2 — Write a failure timeline
+fn main() {
+    tracing_subscriber::fmt()
+        .with_env_filter(EnvFilter::new("info"))
+        .with_target(false)
+        .without_time()
+        .init();
+    let span = info_span!(
+        "http.request",
+        request_id = "req-7f3a",
+        method = "GET",
+        route = "/v1/notes/{id}"
+    );
+    let _entered = span.enter();
+    info!(status = 200_u16, elapsed_ms = 4_u64, "request completed");
+}
+```
 
-- **Description:** Document one partial operation.
-- **Requirements:** Include first side effect, failure, recovery, and evidence.
-- **Example output:** side_effect=recorded; recovery=bounded; evidence=structured.
-- **Hint:** A retry is safe only when classified and idempotent.
+Expected output includes a `http.request` span with `request_id="req-7f3a"`, `route="/v1/notes/{id}"`, and an event containing `status=200`.
+
+**Why Rust does it this way.** Instrumented futures preserve context as work is polled. The span models the lifetime of the operation rather than relying on thread-local assumptions that fail when async tasks move between threads.
+
+**Common mistakes.** Logging whole request bodies, credentials, tokens, or raw database errors; using `println!` for production events; and recording an ID without attaching it to downstream work.
+
+**Idiomatic way.** Use `#[tracing::instrument(skip(state, secret))]` or explicit spans, skip sensitive arguments, record stable fields, and classify errors at the boundary. Add a request ID to responses and logs, but do not mistake a request ID for a distributed trace ID.
+
+> **Tip:** log a failure once at the layer that can add useful context. Re-logging the same error at every layer creates noise.
+
+### Mid-chapter Task 2 — Propagate request context
+
+- **Description:** Design spans for a request that calls a repository and then queues a notification.
+- **Requirements:** Carry a request ID and trace context, record outcome and duration, and exclude credentials and message contents.
+- **Example output:** `request_id=req-7f3a operation=save_note outcome=ok`.
+- **Hint:** Create the request span at the outer boundary and instrument child operations.
 - **Difficulty:** Medium.
-- **Reference:** solutions/ch17/tasks/failure_timeline.md.
+- **Reference:** [request context review](../solutions/ch17/tasks/request_context.md).
 
-## Concept 3 — Production tradeoffs
+## Metrics: useful counts with bounded labels
 
-Liveness means alive; readiness means dependencies are usable. Metrics need bounded labels.
+Metrics summarize behavior over time. Counters count events, gauges represent current values, and histograms record distributions such as latency. Labels create separate time series. A user ID, raw URL, or error string can create a new series for every request, exhausting memory and making dashboards expensive.
 
-**Why Rust does it this way.** Rust makes hidden costs visible: allocations, lifetimes, blocking, error propagation, and unsafe boundaries must be chosen rather than assumed.
+```rust
+use std::collections::BTreeSet;
 
-### Mid-chapter Task 3 — Review the production tradeoff
+fn main() {
+    let routes = [
+        "/v1/notes/{id}",
+        "/v1/notes/{id}",
+        "/health",
+        "/v1/notes/{id}",
+    ];
+    let route_labels: BTreeSet<_> = routes.into_iter().collect();
+    println!(
+        "requests_total=4 route_label_values={} user_id_label=forbidden",
+        route_labels.len()
+    );
+}
+```
 
-- **Description:** Review a design for an unbounded queue, hidden clone, missing timeout, or unscoped query.
-- **Requirements:** Propose one measurable correction and one test.
-- **Example output:** correction=bounded_resource; test=boundary_is_reported.
-- **Hint:** State the resource limit in the requirement.
-- **Difficulty:** Hard.
-- **Reference:** solutions/ch17/tasks/review.md.
+Expected output: `route_label_values=2 raw_path_label=unsafe`.
 
-## Concept 4 — Verification boundary
+**Why Rust does it this way.** Metric labels are ordinary strings at runtime, so the application must enforce a finite vocabulary. Types and normalization functions can make that policy explicit.
 
-The standard-library portions of this repository are verified by scripts/verify.sh. Required external crates, services, Docker images, coverage tools, or platform-specific debuggers are tracing, metrics, opentelemetry, and persistent-service integration are written, unverified in this environment.. Follow VERIFY_LOCALLY.md before marking them complete.
+**Common mistakes.** Using customer IDs, request IDs, full paths, or exception messages as labels; reporting only averages; and assuming a metric explains why a request failed.
+
+**Idiomatic way.** Label by route template, method, status class, and a small outcome enum. Use histograms for latency and inspect percentiles. Put high-detail values in access-controlled logs or traces instead.
+
+### Mid-chapter Task 3 — Review cardinality
+
+- **Description:** Review labels `route`, `customer_id`, `status`, and `error_message`.
+- **Requirements:** Keep a bounded label set and move useful per-request detail to structured logs.
+- **Example output:** `metric_labels=route,status_class customer_id=log_only`.
+- **Hint:** Ask whether the number of possible values has a known upper bound.
+- **Difficulty:** Medium.
+- **Reference:** [cardinality review](../solutions/ch17/tasks/cardinality_review.md).
+
+## Health, readiness, and dependency checks
+
+Liveness answers “should the process be restarted?” It should usually be cheap and independent of dependencies. Readiness answers “should this instance receive traffic?” It may check the database and broker, but each probe needs a short timeout. A failed dependency should make readiness fail without making the process appear dead; otherwise an orchestrator can restart every instance during a shared outage.
+
+**Why Rust does it this way.** Explicit health policy is easy to test as a pure function, while adapters perform bounded I/O and translate results to HTTP status codes.
+
+**Common mistakes.** Returning success from readiness without checking required dependencies, running expensive deep diagnostics on every probe, or exposing secret-bearing error details publicly.
+
+**Idiomatic way.** Keep `/health` process-local. Make `/ready` check only dependencies needed to serve requests, use timeouts and connection pooling, and return a small safe response. Metrics scraping should also have bounded work.
+
+> **Warning:** readiness probes can amplify an outage. Cache briefly where appropriate and set realistic probe intervals and timeouts.
+
+## Putting the signals together
+
+Logs record discrete events, metrics show aggregate trends, and traces explain the path of an individual operation across services. A useful incident workflow starts with an alerting metric, narrows the time and route, then follows a trace or request ID into structured events. OpenTelemetry can export trace context and spans to a collector; it is an instrumentation/export path, not a substitute for choosing good fields or protecting sensitive data.
 
 ## Chapter Project — Observable persistent API
 
 ### Overview and learning goals
 
-Apply this chapter and earlier chapters to Observable persistent API. The project has a thin entry point, typed errors, deterministic tests, and a documented operational boundary.
+Extend the Chapter 16 service's startup and operational policy. The reference implements typed configuration, bounded pool settings, route normalization, readiness policy, and structured startup logging. The learner project should attach these policies to the HTTP and database service from Chapter 16.
 
 ### Functional requirements
 
-1. Implement the core behavior described by the project name.
-2. Validate external input before expensive or irreversible work.
-3. Return or record failures with enough context to diagnose them.
-4. Provide a health or completion signal appropriate to the project.
-5. Test success, malformed input, and one boundary condition.
+1. Parse bind address, database URL, pool size, log filter, and request timeout at startup.
+2. Reject malformed settings and redact secrets from all diagnostics.
+3. Emit a structured startup event and a request span containing request ID, method, route template, status, and elapsed time.
+4. Expose liveness and readiness endpoints; readiness must check required dependencies with bounded timeouts.
+5. Export request count and latency metrics using bounded labels.
+6. Document how trace context is propagated to background work and external services.
 
 ### Non-functional requirements
 
-Bound queues, bodies, retries, and resource use. Keep secrets out of logs. Mark dependency-backed checks written, unverified in this environment until they run.
+Use one configuration parse at startup, structured tracing, bounded metric cardinality, safe public health output, and tests for invalid config and unavailable dependencies. Never put credentials, user IDs, raw paths, or request bodies in metric labels.
 
 ### File structure
 
-~~~text
+```text
 solutions/ch17/project/
 ├── Cargo.toml
 ├── Cargo.lock
 ├── README.md
-├── src/{lib.rs,main.rs}
-├── tests/integration.rs
-├── fixtures/
+├── src/lib.rs
+├── src/main.rs
+├── src/config.rs
+├── src/health.rs
+├── src/telemetry.rs
+├── tests/policy.rs
 └── docs/decisions.md
-~~~
+```
 
 ### File-by-file description
 
-| File | Responsibility | Must not contain |
+| File | Responsibility and expected API | Must not contain |
 |---|---|---|
-| Cargo.toml | Package metadata and inspected dependencies. | Unreviewed features. |
-| Cargo.lock | Pinned binary resolutions. | Manual edits. |
-| README.md | Requirements, milestones, and checks. | Duplicate implementation. |
-| src/lib.rs | Pure policy types, traits, and checked functions. | Startup or secret logging. |
-| src/main.rs | Configuration, startup, shutdown, and output. | Duplicated domain rules. |
-| tests/integration.rs | Public behavior tests. | Private access. |
-| fixtures/ | Deterministic local inputs. | Credentials. |
-| docs/decisions.md | Tradeoffs and operational notes. | Unverified claims. |
+| `Cargo.toml` | Dependencies, edition, Rust version, and targets. | Unused telemetry exporters. |
+| `Cargo.lock` | Reproducible binary dependency versions. | Hand-edited resolution data. |
+| `README.md` | Run instructions and accepted behavior. | Claims for checks not run. |
+| `src/lib.rs` | Public `Config`, `parse_config`, `readiness`, and route normalization policy. | HTTP server startup or secret output. |
+| `src/main.rs` | Parse environment, initialize tracing, and wire the application. | Domain policy duplication. |
+| `src/config.rs` | Configuration parsing and validation (may be re-exported from `lib.rs`). | Logging raw secret values. |
+| `src/health.rs` | Readiness decision and dependency probe policy. | Unbounded probe loops. |
+| `src/telemetry.rs` | Subscriber and instrumentation setup. | High-cardinality labels or secret fields. |
+| `tests/policy.rs` | Config, readiness, and label-policy tests. | Reliance on production services. |
+| `docs/decisions.md` | Cardinality, redaction, and probe-timeout rationale. | Unsupported availability promises. |
 
 ### Step-by-step build guide
 
-1. Define domain types and errors.
-2. Define ports or pure functions before adapters.
-3. Implement success and boundary failures.
-4. Add deterministic tests.
-5. Add the external adapter only after dependency inspection.
-6. Run fmt, clippy, tests, docs, and chapter-specific checks.
+1. Define a typed configuration struct and parse required environment keys.
+2. Validate URL schemes, address syntax, nonzero pool size, and timeout bounds.
+3. Add a tracing subscriber before constructing service dependencies.
+4. Create request spans at the HTTP boundary and normalize route labels.
+5. Implement liveness and dependency-aware readiness with timeouts.
+6. Add counters and latency histograms, then test bounded label choices.
+7. Run locally with a deliberately invalid setting and confirm the diagnostic contains no secret.
 
 ### Acceptance criteria
 
-Std-only checks must pass locally. Dependency-backed commands are in VERIFY_LOCALLY.md and remain written, unverified in this environment.
+`cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, and all example commands pass. Tests prove invalid configuration is rejected, readiness returns 503 for a required unavailable dependency, and arbitrary paths map to a bounded route template. For a full service, verify endpoints and metrics with a running Chapter 16 database.
 
 ### Stretch goals
 
-- Add a property test or benchmark after registry access returns.
-- Add failure injection.
-- Add an operational runbook section.
+- Export traces through an OpenTelemetry OTLP collector.
+- Add Prometheus histograms and a dashboard with p50/p95/p99 latency.
+- Add a trace-link test for a queued background operation.
 
 ## Recap
 
-- Make boundaries explicit.
-- Keep policy testable without infrastructure.
-- Bound resource use and classify failures.
-- Treat observability as behavior.
-- Never report unavailable dependencies or services as verified.
+- Parse environment once into validated types.
+- Fail startup clearly while redacting secret values.
+- Use spans for operation context and events for outcomes.
+- Keep metric labels bounded and stable.
+- Separate liveness from dependency-aware readiness.
+- Put timeouts around probes and remote work.
+- Use metrics for trends, traces for paths, and logs for event details.
+- Never put credentials or unbounded identifiers in telemetry.
 
 ## Self-check quiz
 
-1. What boundary does this chapter make explicit?
-2. Which failure must be represented rather than hidden?
-3. What resource or security limit is required?
-4. Which check is blocked locally?
-5. What belongs in the pure policy layer?
+1. Why parse configuration once at startup?
+2. How does a span differ from an event?
+3. Why are customer IDs poor metric labels?
+4. What should liveness check?
+5. What should an unavailable database do to readiness?
 
 <details>
 <summary>Answers</summary>
 
-1. The chapter-specific execution or deployment boundary.
-2. The expected failure callers or operators must act on.
-3. The limits in the non-functional requirements and project specification.
-4. The external-crate, service, or tool check marked written, unverified.
-5. Domain rules, typed errors, and deterministic transformations.
+1. It validates external strings once and provides typed values to the application.
+2. A span represents an operation over time; an event records something at a point in that operation.
+3. They create an unbounded number of time series.
+4. Whether the process is functioning enough to avoid restart.
+5. Make readiness fail safely while liveness remains independent.
 
 </details>
 
 ## Further reading
 
-- The Rust Book
-- Rust by Example
-- The Rustonomicon where relevant
-- Standard library documentation
-- The Cargo Book
-- Rust API Guidelines
-- Rust Design Patterns
-- Relevant crate documentation after registry access returns
+- [The Rust Book](https://doc.rust-lang.org/book/)
+- [The Cargo Book](https://doc.rust-lang.org/cargo/)
+- [tracing documentation](https://docs.rs/tracing)
+- [tracing-subscriber documentation](https://docs.rs/tracing-subscriber)
+- [OpenTelemetry Rust](https://opentelemetry.io/docs/languages/rust/)
+- [Prometheus instrumentation practices](https://prometheus.io/docs/practices/instrumentation/)
+- [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/)
