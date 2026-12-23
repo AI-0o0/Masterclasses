@@ -1,0 +1,13 @@
+groups:
+  - name: notes-api
+    rules:
+      - alert: NotesApiHigh5xx
+        expr: >-
+          sum(rate(http_requests_total{status=~"5.."}[5m]))
+          / sum(rate(http_requests_total[5m])) > 0.01
+        for: 10m
+        labels:
+          severity: page
+        annotations:
+          summary: Notes API has a high server-error rate
+          runbook: https://example.invalid/notes-api/runbook
