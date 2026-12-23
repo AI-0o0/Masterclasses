@@ -23,6 +23,9 @@ export function subtractMoney(left: Money, right: Money): Money {
   return createMoney(left.minor - right.minor, left.currency);
 }
 
-export function serializeMoney(value: Money): { minor: string; currency: Currency } {
+export function serializeMoney(value: Money): {
+  minor: string;
+  currency: Currency;
+} {
   return { minor: value.minor.toString(), currency: value.currency };
 }

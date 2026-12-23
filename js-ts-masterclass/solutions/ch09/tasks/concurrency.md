@@ -1,3 +1,3 @@
 # Bounded concurrency task
 
-Implement indexed workers that preserve input order, reject invalid limits, and never have more than the configured number of calls active.
+[`boundedLookups`](answers.js) reuses the [indexed worker pool](../project/src/client.js). Each worker claims its index before suspending, checks cancellation, and writes to the original slot. [Tests](answers.test.js) check the active count, order, failure, cancellation and invalid limits.

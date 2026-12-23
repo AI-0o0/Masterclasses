@@ -1,0 +1,70 @@
+x-app: &app
+  image: ledgerly-local:${BUILD_TAG:-dev}
+  build:
+    context: ../..
+    dockerfile: capstone/ledgerly/Dockerfile
+  read_only: true
+  cap_drop: [ALL]
+  stop_grace_period: 40s
+  security_opt: ["no-new-privileges:true"]
+x-deps: &deps
+  migrate: { condition: service_completed_successfully }
+  nats: { condition: service_started }
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?run make init}
+      POSTGRES_DB: ledgerly
+    ports: ["127.0.0.1:${PG_PORT:-55429}:5432"]
+    volumes: ["db:/var/lib/postgresql"]
+    healthcheck:
+      test: [CMD, pg_isready, -U, postgres, -d, ledgerly]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  nats:
+    image: nats:2-alpine
+    command: ["-js", "-sd", "/data"]
+    ports: ["127.0.0.1:${BROKER_PORT:-44229}:4222"]
+    volumes: ["stream:/data"]
+  migrate:
+    <<: *app
+    depends_on:
+      postgres: { condition: service_healthy }
+    command: [node, packages/platform/dist/migrate.js]
+    environment:
+      DATABASE_URL: postgres://postgres:${PG_PASSWORD}@postgres/ledgerly
+      LEDGER_API_PASSWORD: ${LEDGER_API_PASSWORD:?run make init}
+      LEDGER_WORKER_PASSWORD: ${LEDGER_WORKER_PASSWORD:?run make init}
+  api:
+    <<: *app
+    depends_on: *deps
+    ports: ["127.0.0.1:${API_PORT:-3029}:3000"]
+    environment:
+      DATABASE_URL: postgres://ledger_api:${LEDGER_API_PASSWORD}@postgres/ledgerly
+      NATS_URL: nats://nats:4222
+      JWT_SECRET: ${JWT_SECRET:?run make init}
+      WEBHOOK_KEY: ${WEBHOOK_KEY:?run make init}
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "fetch('http://127.0.0.1:3000/ready').then(r=>process.exit(r.ok?0:1))",
+        ]
+      interval: 3s
+      timeout: 5s
+      retries: 15
+  worker:
+    <<: *app
+    depends_on: *deps
+    command: [node, apps/worker/dist/main.js]
+    environment:
+      DATABASE_URL: postgres://ledger_worker:${LEDGER_WORKER_PASSWORD}@postgres/ledgerly
+      NATS_URL: nats://nats:4222
+      WEBHOOK_KEY: ${WEBHOOK_KEY:?run make init}
+volumes:
+  db:
+  stream:

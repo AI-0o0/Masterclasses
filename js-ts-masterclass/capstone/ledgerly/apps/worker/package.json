@@ -3,10 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=26.15.1 <27" },
+  "engines": {
+    "node": ">=26.15.1 <27"
+  },
   "scripts": {
     "typecheck": "npm run build --workspace @ledgerly/domain && npm run build --workspace @ledgerly/platform && tsc --noEmit",
-    "test": "npm run build --workspace @ledgerly/domain && npm run build --workspace @ledgerly/platform && tsc && NODE_OPTIONS=--experimental-vm-modules npx --no-install jest --runInBand",
+    "test": "npm run build --workspace @ledgerly/domain && npm run build --workspace @ledgerly/platform && tsc && NODE_OPTIONS=--experimental-vm-modules jest --runInBand",
     "lint": "eslint src test",
     "format:check": "prettier --check src test package.json tsconfig.json README.md",
     "build": "npm run build --workspace @ledgerly/domain && npm run build --workspace @ledgerly/platform && tsc",
@@ -22,5 +24,9 @@
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2"
   },
-  "devDependencies": { "@types/jest": "30.0.0", "@types/node": "26.6.12", "jest": "30.5.2" }
+  "devDependencies": {
+    "@types/jest": "30.0.0",
+    "@types/node": "26.6.12",
+    "jest": "30.5.2"
+  }
 }

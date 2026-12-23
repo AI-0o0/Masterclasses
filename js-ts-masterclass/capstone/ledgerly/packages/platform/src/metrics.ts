@@ -1,4 +1,8 @@
-import { Counter, Registry, collectDefaultMetrics } from "@prometheus-io/client";
+import {
+  Counter,
+  Registry,
+  collectDefaultMetrics,
+} from "@prometheus-io/client";
 
 export const registry = new Registry();
 collectDefaultMetrics({ register: registry });

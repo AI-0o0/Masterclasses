@@ -45,7 +45,7 @@ services:
       timeout: 3s
       retries: 10
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - postgres-data:/var/lib/postgresql
   nats:
     image: nats:2-alpine
     command: ["--jetstream", "--store_dir", "/data"]

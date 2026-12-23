@@ -10,16 +10,29 @@ import {
 import type { Principal } from "./auth.service.js";
 
 export class WebhooksService {
-  public constructor(private readonly pool: Pool, private readonly config: LedgerlyConfig) {}
+  public constructor(
+    private readonly pool: Pool,
+    private readonly config: LedgerlyConfig,
+  ) {}
 
-  public async create(principal: Principal, destination: string, events: readonly string[], secret: string) {
+  public async create(
+    principal: Principal,
+    destination: string,
+    events: readonly string[],
+    secret: string,
+  ) {
     let url: URL;
     try {
       url = await validateWebhookDestination(destination);
     } catch (error) {
-      throw new BadRequestException(error instanceof Error ? error.message : "Unsafe webhook destination");
+      throw new BadRequestException(
+        error instanceof Error ? error.message : "Unsafe webhook destination",
+      );
     }
-    const sealed = encryptWebhookSecret(secret, Buffer.from(this.config.WEBHOOK_KEY, "base64"));
+    const sealed = encryptWebhookSecret(
+      secret,
+      Buffer.from(this.config.WEBHOOK_KEY, "base64"),
+    );
     const client = await this.pool.connect();
     try {
       await client.query("BEGIN");
@@ -31,10 +44,20 @@ export class WebhooksService {
       if (row === undefined) throw new Error("Webhook insert returned no row");
       await client.query(
         "INSERT INTO audit_logs (tenant_id, actor_id, action, subject_id, metadata) VALUES ($1, $2, 'webhook.created', $3, $4::jsonb)",
-        [principal.tenantId, principal.userId, row.id, JSON.stringify({ events, destinationHost: url.hostname })],
+        [
+          principal.tenantId,
+          principal.userId,
+          row.id,
+          JSON.stringify({ events, destinationHost: url.hostname }),
+        ],
       );
       await client.query("COMMIT");
-      return { id: row.id, destination: url.toString(), events, createdAt: row.created_at.toISOString() };
+      return {
+        id: row.id,
+        destination: url.toString(),
+        events,
+        createdAt: row.created_at.toISOString(),
+      };
     } catch (error) {
       await client.query("ROLLBACK").catch(() => undefined);
       throw error;
@@ -47,7 +70,11 @@ export class WebhooksService {
     return signWebhookPayload(secret, payload);
   }
 
-  public verifySignature(secret: string, payload: string, signature: string): boolean {
+  public verifySignature(
+    secret: string,
+    payload: string,
+    signature: string,
+  ): boolean {
     return verifyWebhookSignature(secret, payload, signature);
   }
 }

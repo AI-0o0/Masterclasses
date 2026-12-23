@@ -18,4 +18,25 @@ describe("typed event bus", () => {
     bus.emit("payment.posted", { paymentId: "pay-14", sequence: 9 });
     expect(received).toEqual(["pay-13:8"]);
   });
+
+  it("invokes multiple listeners in registration order", () => {
+    const bus = new EventBus<PaymentEvents>();
+    const received: string[] = [];
+    bus.on("payment.failed", (event) => received.push("first:" + event.reason));
+    bus.on("payment.failed", (event) =>
+      received.push("second:" + event.reason),
+    );
+
+    bus.emit("payment.failed", { paymentId: "pay-15", reason: "expired" });
+
+    expect(received).toEqual(["first:expired", "second:expired"]);
+  });
+
+  it("rejects mismatched event names and payloads at compile time", () => {
+    const bus = new EventBus<PaymentEvents>();
+    // @ts-expect-error payment.failed is not a valid payment.posted payload
+    bus.emit("payment.posted", { paymentId: "pay-16", reason: "expired" });
+    // @ts-expect-error payment.unknown is not in PaymentEvents
+    bus.emit("payment.unknown", { paymentId: "pay-16" });
+  });
 });

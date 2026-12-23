@@ -207,7 +207,42 @@ Add a declined payment variant to a formatter and use assertNever. Identify the 
 
 TypeScript is structurally typed: required members determine compatibility. Excess-property checking is an extra check applied especially to fresh object literals. It is not a general exact-object-type rule. A type assertion asks the checker to trust the programmer and does not convert or validate the value. satisfies checks compatibility without replacing the expression's inferred type. Use interfaces for extendable object contracts and type aliases for unions and compositions; both can describe object shapes.
 
+### Predict the output
+
+<!-- source-file: solutions/ch13/examples/objects/run.ts -->
+
+```ts
+interface PaymentView {
+  readonly paymentId: string;
+  readonly amount?: number;
+}
+
+const stored = { paymentId: "pay-13", internalNote: "manual review" };
+const view: PaymentView = stored;
+const draft = { paymentId: "pay-14", amount: 125 } satisfies PaymentView;
+
+console.log(view.paymentId, draft.amount ?? 0);
+```
+
+<details><summary>Answer and reasoning</summary>
+
+`pay-13 125`. `stored` has the required `paymentId`, so structural assignment allows it even though it also has `internalNote`. `satisfies` checks `draft` against `PaymentView` while preserving the inferred `amount` property. Neither construct freezes or validates the object at runtime.
+
+</details>
+
+Expected output
+
+```text
+pay-13 125
+```
+
 > **Warning** Non-null assertion ! removes null or undefined from a static type without proving anything at runtime. Prefer a branch, a throwing helper, or a validated lookup.
+
+> **Interview Question** Why can a stored object with extra fields pass structural assignment? **Model answer** TypeScript checks that the source has the target's required members. Excess-property checking is stricter for fresh object literals, not a general exact-object rule.
+
+> **Interview Question** What does `satisfies` preserve? **Model answer** It checks compatibility with the target type while retaining the expression's own inferred type, instead of replacing it with the target type.
+
+> **Interview Question** Are `readonly` and optional properties runtime controls? **Model answer** No. They affect static checking; JavaScript can still mutate the object unless runtime mechanisms such as `Object.freeze` are used.
 
 ### Task: compare excess-property checking
 

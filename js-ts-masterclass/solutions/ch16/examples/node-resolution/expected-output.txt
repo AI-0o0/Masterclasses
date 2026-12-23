@@ -1,0 +1,1 @@
+resolved through NodeNext-style .js specifier

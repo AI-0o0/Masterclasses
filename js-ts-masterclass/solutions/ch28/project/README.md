@@ -14,7 +14,7 @@ Build a small health-probed Node API and worker, then package them with a multi-
 
 ## Non-functional requirements
 
-Use a committed lockfile in a complete application repository. The teaching project install uses npm install only because this standalone folder has no isolated lockfile; root workspace verification uses the root lockfile and npm ci. Keep credentials out of images, run as node, and use an explicit health check.
+Use the project’s checked-in `package-lock.json` for standalone image builds and the repository’s root lockfile for workspace verification. Run the full local check suite from the course checkout, which provides the shared ESLint configuration and lint/format tooling. Keep credentials out of images, run as `node`, and use an explicit health check. The worker demonstrates signal handling with an idle loop; NATS is provisioned by Compose but the worker does not consume messages.
 
 ## File structure
 

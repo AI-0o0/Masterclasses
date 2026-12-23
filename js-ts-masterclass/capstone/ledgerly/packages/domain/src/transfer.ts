@@ -10,7 +10,7 @@ export type TransferCommand = Readonly<{
   amountMinor: bigint;
   route: string;
   idempotencyKey: string;
-  actorId?: string;
+  actorId: string;
 }>;
 
 export type TransferResult = Readonly<{
@@ -18,12 +18,28 @@ export type TransferResult = Readonly<{
   tenantId: string;
   currency: Currency;
   amountMinor: string;
-  postings: readonly Posting[];
   replayed: boolean;
 }>;
 
+export class TransferFailure extends Error {
+  constructor(
+    public readonly reason:
+      | "not_found"
+      | "conflict"
+      | "invalid_amount"
+      | "insufficient_funds"
+      | "closed"
+      | "currency_mismatch",
+  ) {
+    super(reason);
+  }
+}
+
 export interface TransferStore {
-  executeAtomic(command: TransferCommand, postings: readonly Posting[]): Promise<TransferResult>;
+  executeAtomic(
+    command: TransferCommand,
+    postings: readonly Posting[],
+  ): Promise<TransferResult>;
 }
 
 export class TransferUseCase {

@@ -210,14 +210,14 @@ Further reading per chapter includes relevant MDN, the ECMAScript spec with guid
 - [x] 06 Modules and Packages — examples, project checks and output checks passed.
 - [x] 07 Error Handling and Debugging — examples, project checks and output checks passed.
 - [x] 08 The Event Loop and Asynchronous JavaScript — 15 puzzles, deterministic experiments and project checks passed.
-- [ ] 09 Promises, async/await and Concurrency Patterns
-- [ ] 10 Node.js Essentials
-- [ ] 11 Testing and Quality Tooling for JavaScript
-- [ ] 12 From JavaScript to TypeScript
-- [ ] 13 The Core Type System
-- [ ] 14 Functions, Objects, Classes and Enums in TypeScript
-- [ ] 15 Generics and Type-Level Programming
-- [ ] 16 TypeScript in the Real World
+- [x] 09 Promises, async/await and Concurrency Patterns — 16 project/task tests, lint, format, build, CLI output, 16 expected outputs, 8 linked snippets and 3 intentional failures passed under Node 26.15.1; root typecheck remains blocked by unrelated Ledgerly errors.
+- [x] 10 Node.js Essentials — 3 project tests, lint, format, build, CLI fixture, 142 stored outputs and 135 linked snippets passed under Node 26.15.1.
+- [x] 11 Testing and Quality Tooling for JavaScript — 4 project tests, lint, format, build, 100% line/branch/function coverage, 142 stored outputs and 135 linked snippets passed under Node 26.15.1.
+- [x] 12 From JavaScript to TypeScript — strict typecheck, 14 Vitest tests, lint, format, build, 142 stored outputs and 135 linked snippets passed under Node 26.15.1.
+- [x] 13 The Core Type System — strict typecheck, 6 Vitest tests, lint, format, build, 143 stored outputs and 136 linked snippets passed under Node 26.15.1.
+- [x] 14 Functions, Objects, Classes and Enums in TypeScript — strict typecheck, 4 Vitest tests, lint, format, build, 143 stored outputs and 136 linked snippets passed under Node 26.15.1.
+- [x] 15 Generics and Type-Level Programming — strict typecheck, 8 Vitest tests, lint, format, build, 143 stored outputs and 136 linked snippets passed under Node 26.15.1.
+- [x] 16 TypeScript in the Real World — strict typecheck, 10 Vitest tests, lint, format, build, 147 stored example outputs, and 140 linked snippets verified under Node 26.15.1; declaration files, NodeNext/bundler resolution, ESM/CJS interop, compiler stages, project references, and diagnostics coverage expanded.
 - [x] 17 HTTP and Node Servers from Scratch — typecheck, 3 tests, lint, format, build, 125 stored outputs, and 128 snippets verified.
 - [x] 18 Express in Depth — typecheck, 4 tests, lint, format, build, stored output, and snippets verified.
 - [x] 19 Databases with Express — repository project typecheck, 4 tests, lint, format, build, stored output, and snippets verified; PostgreSQL adapter remains an extension.
@@ -227,10 +227,10 @@ Further reading per chapter includes relevant MDN, the ECMAScript spec with guid
 - [x] 23 NestJS Foundations and Theory — typecheck, Jest test, lint, format, build, stored output, and snippets verified under Nest 12.7.4.
 - [x] 24 Nest: Data, Validation and Configuration — typecheck, Jest test, lint, format, build, stored outputs, and snippets verified; real PostgreSQL/Drizzle adapter remains an explicit unverified extension.
 - [x] 25 Nest: Authentication and Authorization — typecheck, 2 Jest HTTP tests, lint, format, build, expected output and snippets passed; throttler integration explicitly unverified under Jest ESM.
-- [ ] 26 Nest: Advanced Topics
-- [ ] 27 Performance and Debugging Node Services
-- [ ] 28 Shipping Node/TypeScript
-- [ ] 29 Ledgerly Fintech Capstone
+- [x] 26 Nest: Advanced Topics — reviewed; at-least-once/outbox, cache/interceptor policy, CQRS tradeoffs, lifecycle, and provider-overridden e2e testing covered. Workspace typecheck/lint/format/build and 7 Jest tests pass under Node 26.15.1; 150 expected outputs and 143 linked snippets pass. NATS/Redis/PostgreSQL integrations remain unverified in this environment.
+- [x] 27 Performance and Debugging Node Services — typecheck, lint, Prettier, build, 3 Jest tests, and CLI output passed; all 150 stored outputs and 143 linked snippets verified under Node 26.15.1.
+- [x] 28 Shipping Node/TypeScript — Node 26.15.1: typecheck, 2 node:test tests, lint, Prettier, build, Compose config, 150 stored outputs and 143 linked snippets passed. Docker build, non-root API/worker, JetStream startup, PostgreSQL outage/recovery and clean shutdown verified.
+- [x] 29 Ledgerly Fintech Capstone — enterprise guide, learner specification, canonical reference tree, PostgreSQL/NATS/Docker implementation, generated OpenAPI, domain/application tests, refresh rotation and reconciliation tests, and a real concurrent PostgreSQL transfer/idempotency integration test verified under Node 26.15.1. Docker image rebuild and Compose health/readiness/shutdown checks passed.
 - [ ] Final chapter-template and theory-matrix coverage audit
 - [ ] README roadmap, hours, versions and junior competency checklist rechecked against the finished course
 - [ ] Full verification completed or all environment blocks labeled precisely

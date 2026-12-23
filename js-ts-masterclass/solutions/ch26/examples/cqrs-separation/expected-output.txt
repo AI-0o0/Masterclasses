@@ -1,0 +1,3 @@
+query settled
+command transfer.cancel
+query state unchanged 3

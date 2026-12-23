@@ -54,7 +54,7 @@ npm run format:check
 npm run build
 ```
 
-All three tests pass. The test suite contains no skipped tests and does not depend on real elapsed time.
+All four tests pass. The test suite contains no skipped tests and does not depend on real elapsed time.
 
 ## Stretch goals
 

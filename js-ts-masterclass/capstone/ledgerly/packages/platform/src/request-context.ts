@@ -10,7 +10,9 @@ export function runWithRequestContext<T>(
 ): T {
   const requestId = values.requestId ?? randomUUID();
   const context: RequestContext =
-    values.tenantId === undefined ? { requestId } : { requestId, tenantId: values.tenantId };
+    values.tenantId === undefined
+      ? { requestId }
+      : { requestId, tenantId: values.tenantId };
   return storage.run(context, operation);
 }
 

@@ -21,7 +21,8 @@ export function createTransferPostings(input: {
   if (input.fromAccountId === input.toAccountId) {
     throw new Error("Transfer accounts must differ");
   }
-  if (input.amount.minor <= 0n) throw new RangeError("Transfer amount must be positive");
+  if (input.amount.minor <= 0n)
+    throw new RangeError("Transfer amount must be positive");
   const debit: Posting = {
     id: input.transferId + ":debit",
     tenantId: input.tenantId,

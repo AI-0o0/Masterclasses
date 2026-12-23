@@ -1,5 +1,10 @@
 import {
   BadRequestException,
+  NotFoundException,
+  ServiceUnavailableException,
+  ParseUUIDPipe,
+  ConflictException,
+  UnprocessableEntityException,
   Body,
   Controller,
   Get,
@@ -11,7 +16,19 @@ import {
   Res,
   UseGuards,
 } from "@nestjs/common";
-import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
+import { ApiBearerAuth, ApiTags, ApiHeader, ApiBody } from "@nestjs/swagger";
+import { z } from "zod";
+import { TransferFailure } from "@ledgerly/domain";
+import { transferCounter } from "@ledgerly/platform";
+const refreshSchema = z.strictObject({ refreshToken: z.string().length(64) });
+function contract(schema: z.ZodType) {
+  return ApiBody({
+    schema: z.toJSONSchema(schema, {
+      target: "openapi-3.0",
+      io: "input",
+    }) as object,
+  });
+}
 import { randomUUID } from "node:crypto";
 import type { Response } from "express";
 import type { Pool } from "pg";
@@ -27,16 +44,26 @@ import { registry } from "@ledgerly/platform";
 import type { TransferUseCase } from "@ledgerly/domain";
 import { AccountsService } from "./accounts.service.js";
 import { AuthService } from "./auth.service.js";
-import { CurrentPrincipal, JwtGuard, Roles, RolesGuard } from "./authorization.js";
+import {
+  CurrentPrincipal,
+  JwtGuard,
+  Roles,
+  RolesGuard,
+} from "./authorization.js";
 import type { Principal } from "./auth.service.js";
-import { DATABASE_POOL, EVENT_BROKER, LEDGERLY_CONFIG, TRANSFER_USE_CASE } from "./tokens.js";
+import {
+  DATABASE_POOL,
+  EVENT_BROKER,
+  LEDGERLY_CONFIG,
+  TRANSFER_USE_CASE,
+} from "./tokens.js";
 import { WebhooksService } from "./webhooks.service.js";
 
 function parseBody<T>(schema: { parse(value: unknown): T }, body: unknown): T {
   try {
     return schema.parse(body);
-  } catch (error) {
-    throw new BadRequestException(error instanceof Error ? error.message : "Invalid request body");
+  } catch {
+    throw new BadRequestException("Invalid request body");
   }
 }
 
@@ -56,8 +83,14 @@ export class HealthController {
 
   @Get("ready")
   public async ready() {
-    await this.pool.query("SELECT 1");
-    await this.broker.checkReady();
+    try {
+      await Promise.all([
+        this.pool.query("SELECT 1 FROM accounts LIMIT 1"),
+        this.broker.checkReady(),
+      ]);
+    } catch {
+      throw new ServiceUnavailableException("not ready");
+    }
     return { status: "ready", environment: this.config.NODE_ENV };
   }
 
@@ -73,21 +106,21 @@ export class AuthController {
   public constructor(private readonly auth: AuthService) {}
 
   @Post("register")
+  @contract(registerRequestSchema)
   public register(@Body() body: unknown) {
     return this.auth.register(parseBody(registerRequestSchema, body));
   }
 
   @Post("login")
+  @contract(loginRequestSchema)
   public login(@Body() body: unknown) {
     return this.auth.login(parseBody(loginRequestSchema, body));
   }
 
   @Post("refresh")
+  @contract(refreshSchema)
   public refresh(@Body() body: unknown) {
-    if (typeof body !== "object" || body === null || !("refreshToken" in body) || typeof body.refreshToken !== "string") {
-      throw new BadRequestException("refreshToken is required");
-    }
-    return this.auth.refresh(body.refreshToken);
+    return this.auth.refresh(parseBody(refreshSchema, body).refreshToken);
   }
 }
 
@@ -99,37 +132,56 @@ export class AccountsController {
   public constructor(private readonly accounts: AccountsService) {}
 
   @Post()
+  @contract(accountRequestSchema)
   @Roles("admin", "operator", "customer")
-  public create(@CurrentPrincipal() principal: Principal, @Body() body: unknown) {
+  public create(
+    @CurrentPrincipal() principal: Principal,
+    @Body() body: unknown,
+  ) {
     const input = parseBody(accountRequestSchema, body);
     if (principal.role === "customer" && principal.userId !== input.ownerId) {
-      throw new BadRequestException("Customers can only create their own account");
+      throw new BadRequestException(
+        "Customers can only create their own account",
+      );
     }
     if (input.fundingAmountMinor !== "0") {
-      throw new BadRequestException("Funding requires a separately recorded external deposit");
+      throw new BadRequestException(
+        "Funding requires a separately recorded external deposit",
+      );
     }
     return this.accounts.create(principal, input.ownerId, input.currency);
   }
 
   @Get(":id/balance")
-  public balance(@CurrentPrincipal() principal: Principal, @Param("id") id: string) {
+  public balance(
+    @CurrentPrincipal() principal: Principal,
+    @Param("id", ParseUUIDPipe) id: string,
+  ) {
     return this.accounts.balance(principal, id);
   }
 
   @Get(":id/transactions")
   public transactions(
     @CurrentPrincipal() principal: Principal,
-    @Param("id") id: string,
+    @Param("id", ParseUUIDPipe) id: string,
     @Query("cursor") cursor: string | undefined,
     @Query("limit") limit = "25",
   ) {
     const parsedLimit = Number(limit);
-    if (!Number.isSafeInteger(parsedLimit)) throw new BadRequestException("limit must be an integer");
+    if (
+      !Number.isSafeInteger(parsedLimit) ||
+      parsedLimit < 1 ||
+      parsedLimit > 100
+    )
+      throw new BadRequestException("limit must be 1-100");
     return this.accounts.transactions(principal, id, cursor, parsedLimit);
   }
 
   @Get(":id")
-  public get(@CurrentPrincipal() principal: Principal, @Param("id") id: string) {
+  public get(
+    @CurrentPrincipal() principal: Principal,
+    @Param("id", ParseUUIDPipe) id: string,
+  ) {
     return this.accounts.get(principal, id);
   }
 }
@@ -146,36 +198,66 @@ export class TransfersController {
 
   @Post()
   @Roles("admin", "operator", "customer")
-  public create(
+  @contract(transferRequestSchema)
+  @ApiHeader({
+    name: "Idempotency-Key",
+    required: true,
+    description: "8–200 characters; reuse only for the same request",
+  })
+  public async create(
     @CurrentPrincipal() principal: Principal,
     @Headers("idempotency-key") key: string | undefined,
     @Body() body: unknown,
   ) {
     if (key === undefined || key.length < 8 || key.length > 200) {
-      throw new BadRequestException("Idempotency-Key must contain 8 to 200 characters");
+      throw new BadRequestException(
+        "Idempotency-Key must contain 8 to 200 characters",
+      );
     }
     const input = parseBody(transferRequestSchema, body);
-    return this.transfer.execute({
-      transferId: randomUUID(),
-      tenantId: principal.tenantId,
-      actorId: principal.userId,
-      fromAccountId: input.fromAccountId,
-      toAccountId: input.toAccountId,
-      currency: input.currency,
-      amountMinor: BigInt(input.amountMinor),
-      route: "POST:/v1/transfers",
-      idempotencyKey: key,
-    });
+    try {
+      const result = await this.transfer.execute({
+        transferId: randomUUID(),
+        tenantId: principal.tenantId,
+        actorId: principal.userId,
+        fromAccountId: input.fromAccountId,
+        toAccountId: input.toAccountId,
+        currency: input.currency,
+        amountMinor: BigInt(input.amountMinor),
+        route: "POST:/v1/transfers",
+        idempotencyKey: key,
+      });
+      transferCounter.inc({
+        currency: input.currency,
+        outcome: result.replayed ? "replayed" : "posted",
+      });
+      return {
+        transferId: result.transferId,
+        tenantId: result.tenantId,
+        currency: result.currency,
+        amountMinor: result.amountMinor,
+      };
+    } catch (error) {
+      if (!(error instanceof TransferFailure)) throw error;
+      transferCounter.inc({ currency: input.currency, outcome: "rejected" });
+      if (error.reason === "conflict")
+        throw new ConflictException(error.reason);
+      if (error.reason === "not_found") throw new NotFoundException();
+      throw new UnprocessableEntityException(error.reason);
+    }
   }
 
   @Get(":id")
-  public async get(@CurrentPrincipal() principal: Principal, @Param("id") id: string) {
+  public async get(
+    @CurrentPrincipal() principal: Principal,
+    @Param("id", ParseUUIDPipe) id: string,
+  ) {
     const transfer = await this.pool.query(
-      "SELECT id, tenant_id, currency, amount_minor::text, status, created_at FROM transfers WHERE tenant_id = $1 AND id = $2",
-      [principal.tenantId, id],
+      `SELECT id, tenant_id, currency, amount_minor::text, status, created_at FROM transfers t WHERE tenant_id = $1 AND id = $2 AND ($3 <> 'customer' OR EXISTS (SELECT 1 FROM accounts a WHERE a.tenant_id=t.tenant_id AND a.id IN (t.from_account_id,t.to_account_id) AND NOT a.is_system AND a.owner_id=$4))`,
+      [principal.tenantId, id, principal.role, principal.userId],
     );
     const row = transfer.rows[0];
-    if (row === undefined) throw new BadRequestException("Transfer not found");
+    if (row === undefined) throw new NotFoundException();
     return row;
   }
 }
@@ -189,9 +271,18 @@ export class WebhooksController {
 
   @Post()
   @Roles("admin", "operator")
-  public create(@CurrentPrincipal() principal: Principal, @Body() body: unknown) {
+  @contract(webhookRequestSchema)
+  public create(
+    @CurrentPrincipal() principal: Principal,
+    @Body() body: unknown,
+  ) {
     const input = parseBody(webhookRequestSchema, body);
-    return this.webhooks.create(principal, input.destination, input.events, input.secret);
+    return this.webhooks.create(
+      principal,
+      input.destination,
+      input.events,
+      input.secret,
+    );
   }
 }
 
@@ -204,7 +295,10 @@ export class AuditController {
 
   @Get()
   @Roles("admin", "auditor")
-  public async list(@CurrentPrincipal() principal: Principal, @Query("limit") limit = "50") {
+  public async list(
+    @CurrentPrincipal() principal: Principal,
+    @Query("limit") limit = "50",
+  ) {
     const parsed = Number(limit);
     if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > 100) {
       throw new BadRequestException("limit must be from 1 to 100");

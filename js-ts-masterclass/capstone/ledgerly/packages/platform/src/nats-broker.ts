@@ -1,4 +1,8 @@
-import { jetstream, type JetStreamClient } from "@nats-io/jetstream";
+import {
+  jetstream,
+  jetstreamManager,
+  type JetStreamClient,
+} from "@nats-io/jetstream";
 import { connect, type NatsConnection } from "@nats-io/transport-node";
 
 export interface EventEnvelope {
@@ -34,13 +38,30 @@ export class JetStreamEventBroker implements EventBroker {
   }
 
   public async checkReady(): Promise<void> {
-    if (this.connection.isClosed()) throw new Error("NATS connection is closed");
-    await this.connection.flush();
+    if (this.connection.isClosed())
+      throw new Error("NATS connection is closed");
+    await (
+      await jetstreamManager(this.connection, { timeout: 1500 })
+    ).streams.info("LEDGERLY");
   }
 }
 
-export async function connectEventBroker(url: string): Promise<JetStreamEventBroker> {
-  const connection = await connect({ servers: url });
+export async function connectEventBroker(
+  url: string,
+): Promise<JetStreamEventBroker> {
+  const connection = await connect({ servers: url, maxReconnectAttempts: -1 });
+  try {
+    const manager = await jetstreamManager(connection);
+    await manager.streams.add({
+      name: "LEDGERLY",
+      subjects: ["ledgerly.events.>"],
+      max_age: 7 * 86400 * 1e9,
+      max_bytes: 1024 ** 3,
+    });
+  } catch (error) {
+    await connection.close();
+    throw error;
+  }
   return new JetStreamEventBroker(connection, jetstream(connection));
 }
 

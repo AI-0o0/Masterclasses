@@ -1,0 +1,3 @@
+same tenant true
+other tenant false
+post is cacheable false

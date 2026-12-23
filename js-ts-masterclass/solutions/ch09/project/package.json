@@ -8,9 +8,9 @@
   },
   "scripts": {
     "start": "node src/cli.js",
-    "test": "node --test",
-    "lint": "eslint src test",
-    "format:check": "prettier --check src test package.json README.md",
-    "build": "node --check src/client.js && node --check src/cli.js"
+    "test": "node --test test ../tasks",
+    "lint": "eslint src test ../tasks ../examples",
+    "format:check": "prettier --check src test ../tasks ../examples package.json README.md",
+    "build": "node --check src/client.js && node --check src/cli.js && node --check ../tasks/answers.js"
   }
 }

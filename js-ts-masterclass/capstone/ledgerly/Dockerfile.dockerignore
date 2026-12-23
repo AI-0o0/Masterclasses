@@ -1,0 +1,10 @@
+**
+!package.json
+!package-lock.json
+!capstone/ledgerly/apps/*/package.json
+!capstone/ledgerly/apps/*/tsconfig.json
+!capstone/ledgerly/apps/*/src/**
+!capstone/ledgerly/packages/*/package.json
+!capstone/ledgerly/packages/*/tsconfig.json
+!capstone/ledgerly/packages/*/src/**
+!capstone/ledgerly/packages/platform/migrations/**

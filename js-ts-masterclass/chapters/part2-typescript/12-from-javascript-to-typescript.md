@@ -24,7 +24,7 @@ TypeScript source ──parse/bind/check──► diagnostics
                          │
                          ▼
                    JavaScript runtime
-~~
+```
 
 TypeScript is primarily structural: a value with the required members can be assigned even if it was declared in another module. JavaScript has dynamic runtime behavior, while TypeScript checks many uses statically. The checker is not fully sound. any, assertions, some variance rules, and unchecked indexing can allow a program that fails at runtime.
 
@@ -34,7 +34,7 @@ TypeScript is primarily structural: a value with the required members can be ass
 type AccountId = string;
 const accountId: AccountId = "ac-4";
 console.log(typeof accountId, accountId);
-```
+~~~
 
 <details><summary>Answer and reasoning</summary>
 

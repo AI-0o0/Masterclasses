@@ -1,0 +1,3 @@
+# Ledgerly threat model
+
+Assets are money projections, immutable postings, credentials, refresh families, webhook secrets, tenant data, and audit history. Threats include cross-tenant authorization, replay, credential theft, SSRF, forged webhooks, SQL injection, denial through unbounded input, and insider mutation. Controls are runtime schemas, Argon2, signed short-lived JWTs, digest refresh tokens, tenant-aware SQL/FKs, parameterized queries, HMAC, encrypted secrets, DNS/address validation, bounded work, append-only roles/triggers, audit logs, rate limits, and alertable reconciliation. Review this document whenever an endpoint, role, data export, or outbound destination policy changes.

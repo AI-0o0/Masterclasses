@@ -28,6 +28,14 @@ test("rejects invalid configuration", () => {
   );
 });
 
+test("clears an existing bucket and reports missing keys", () => {
+  const limiter = createFixedWindowLimiter({ limit: 1, windowMs: 10 });
+  assert.equal(limiter.take("tenant-a"), true);
+  assert.equal(limiter.clear("tenant-a"), true);
+  assert.equal(limiter.clear("tenant-a"), false);
+  assert.equal(limiter.take("tenant-a"), true);
+});
+
 test("Node test runner fake timers control timeout callbacks", (context) => {
   context.mock.timers.enable({ apis: ["setTimeout"] });
   let fired = false;

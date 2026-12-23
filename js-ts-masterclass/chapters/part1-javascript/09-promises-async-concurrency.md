@@ -17,6 +17,8 @@ Promises represent an eventual outcome and compose asynchronous work without nes
 
 A promise begins pending and settles once to fulfilled with a value or rejected with a reason. Resolving with another promise or thenable adopts that object's eventual state. A then callback returns a new promise in the chain. A thrown exception rejects that next promise. A returned promise is adopted rather than nested as a promise of a promise. This is the essential part of the Promises/A+ resolution procedure.
 
+The useful mental model is a one-way handoff. The executor starts synchronously, but reactions are queued jobs. Resolution first inspects the value: ordinary values fulfill immediately; promises and thenables are adopted; a thrown callback rejects the next promise. The first settlement wins, so a later `reject` cannot undo an earlier `resolve`.
+
 ```text
 pending ──resolve(value)──► fulfilled
    │                        ▲
@@ -111,6 +113,8 @@ Why it works this way: the executor is intentionally synchronous so the promise 
 
 > **Interview Question** Why does promise resolution inspect thenables? **Model answer** It lets different promise implementations compose through a shared then method protocol and adopts the thenable's eventual outcome.
 
+> **Interview Question** What is the difference between resolving and fulfilling a promise? **Model answer** Resolving starts the settlement procedure. If the resolution value is another promise or thenable, the promise remains pending while it adopts that value. It is fulfilled only when the adopted outcome fulfills.
+
 ### Task: trace a rejection chain
 
 Add a catch after a rejecting operation, then return a fallback and observe the next then. Requirements: assert both the reason seen by catch and the value seen after recovery. Hint: the callback's return determines the next promise state. Difficulty: Easy. Reference: [promise chain task](../../solutions/ch09/tasks/chains.md).
@@ -127,6 +131,8 @@ Promise.allSettled              waits for every result
 Promise.race                     first settlement, fulfillment or rejection
 Promise.any                      first fulfillment; all fail ─► AggregateError
 ```
+
+The runnable [combinator experiment](../../solutions/ch09/examples/combinators/run.js) makes the failure policies visible. `all` is for all-or-nothing reads, `allSettled` is for a dashboard that reports partial failure, `race` is for first outcome, and `any` is for the first usable replica.
 
 ### Predict the output 1
 
@@ -210,17 +216,23 @@ load resumed
 
 > **Interview Question** Why does await on a number pause? **Model answer** Await converts/adopts its operand as a promise and resumes through an asynchronous continuation, even for an immediate value.
 
+The [forgotten-await experiment](../../solutions/ch09/examples/forgotten/run.js) has two paths. Returning the rejected promise lets the caller's `.catch()` handle it. Awaiting it inside the `try` transfers control to the local `catch`. This is why a database write or payment authorization must be awaited before reporting success.
+
 ### Mid-chapter tasks
 
 **Fix forgotten await.** Make a caller return a rejected operation and prove its catch observes the failure. Hint: the promise must remain inside the try completion path. Difficulty: Easy. Reference: [await task](../../solutions/ch09/tasks/await.md).
 
 **Choose a combinator.** A dashboard needs every service result, including failed services. Choose a combinator and define its response shape. Hint: partial success is useful here. Difficulty: Medium. Reference: [combinator task](../../solutions/ch09/tasks/combinators.md).
 
+The executable task references are collected in [`solutions/ch09/tasks/answers.js`](../../solutions/ch09/tasks/answers.js) and verified by [`answers.test.js`](../../solutions/ch09/tasks/answers.test.js).
+
 ## Bounded concurrency, cancellation, and event sources
 
 Starting one promise per row can overwhelm a database pool or remote service. A concurrency limiter runs a fixed number of workers over an indexed input and writes results to their original positions. AbortController carries a cancellation signal through APIs that support it. A timeout can abort fetch, but a timer racing a promise does not stop the underlying work unless that work receives the signal. Retries should be limited to transient, safe operations, bounded by attempts and elapsed time, and include backoff with jitter to avoid synchronized retry storms.
 
 An async iterable produces values over time and can be consumed with for await...of. EventEmitter is callback-based and can accumulate listeners if subscriptions are not removed. Use once for one-shot events and pair on with off or an AbortSignal for lifecycle management.
+
+The [async iterator lifecycle experiments](../../solutions/ch09/examples/async-iterator-2/run.js) and [cleanup experiment](../../solutions/ch09/examples/async-iterator-3/run.js) show that generator code does not run when the generator object is created, and that early loop exit calls the generator's `return()` path. The [EventEmitter experiment](../../solutions/ch09/examples/events/run.js) shows synchronous listener invocation, one-shot `once`, and explicit listener removal.
 
 <!-- source-file: solutions/ch09/examples/async-iterator-1/run.js -->
 
@@ -270,21 +282,20 @@ active workers ≤ configured limit
 
 > **Interview Question** Why add jitter to retry backoff? **Model answer** It spreads synchronized retries across time and reduces load spikes when a shared dependency recovers.
 
+> **Interview Question** Why should retry policy be outside a money-moving operation? **Model answer** A retry can repeat side effects. Reads are usually safe to replay; writes need an idempotency key or a transaction protocol that makes replay return the original result rather than create a second transfer.
+
 ### Task: bound a payment lookup fan-out
 
 Implement a worker pool with a configurable positive limit. Requirements: preserve input ordering, do not exceed the limit, and reject on worker failure. Hint: workers can claim a shared next index. Difficulty: Hard. Reference: [concurrency task](../../solutions/ch09/tasks/concurrency.md).
 
 ## Chapter project: Concurrent API-client library
 
-Implement a reusable bounded mapper and a retry helper with injectable delay. The full tree, signatures, step guide, and acceptance commands are in [the project specification](../../solutions/ch09/project/README.md). The reference solution runs deterministic tests with no network and no real sleeps.
+Implement a reusable bounded mapper, retry helper, and JSON GET client with an abortable whole-request deadline. The learner-facing requirements, complete tree, signatures, step guide, and acceptance commands are in [the project specification](../../projects/ch09-concurrent-client/README.md). The [reference solution](../../solutions/ch09/project/README.md) runs deterministic tests with fake responses and injected sleeps; it makes no network requests.
 
 <!-- source-file: solutions/ch09/examples/project-demo/run.js -->
 
 ```js
-import { mapConcurrent } from "../../project/src/client.js";
-const ids = ["pay-1", "pay-2", "pay-3"];
-const results = await mapConcurrent(ids, 2, async (id) => id.toUpperCase());
-for (const result of results) console.log(result);
+import "../../project/src/cli.js";
 ```
 
 Expected output
@@ -304,6 +315,7 @@ PAY-3
 - forEach ignores async callback promises.
 - Promise.all does not cancel its inputs.
 - Bound fan-out, pass cancellation signals, and cap retries.
+- A fetch timeout must abort the underlying request and include body consumption and backoff in its budget.
 - Remove event listeners when their owner is done.
 
 ## Self-check quiz

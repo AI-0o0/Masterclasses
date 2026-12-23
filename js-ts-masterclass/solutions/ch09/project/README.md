@@ -1,16 +1,14 @@
-# Concurrent API-client primitives
+# Concurrent payment lookup client
 
 ## Overview and learning goals
 
-Implement a bounded async mapper and a retry helper. Learn to preserve result order, limit downstream load, pass cancellation signals, and inject timing for deterministic tests.
+Reference for the [Chapter 09 specification](../../../projects/ch09-concurrent-client/README.md). Compose a bounded mapper with an abortable JSON GET client. The CLI uses local data URLs, so it can run offline.
 
 ## Functional requirements
 
-1. mapConcurrent(items, limit, worker, signal) runs no more than limit worker calls at once.
-2. Results preserve the input order even if completion order differs.
-3. Invalid limits reject with RangeError and worker failures reject the aggregate.
-4. retry(operation, options) performs at most attempts calls and waits only between failures.
-5. Retry accepts injected sleep and an AbortSignal.
+1. `mapConcurrent(items, limit, worker, signal?)` returns ordered results, bounding unfinished calls. A failure stops new claims but does not roll back existing calls.
+2. `retry(operation, options?)` defaults to three attempts, delays starting at 100 ms and doubling to a 30 s cap. Supply `shouldRetry`, `sleep` and `signal` for policy and control.
+3. `getJson(url, options?)` retries only 502/503/504. One five-second default timeout covers all attempts, backoff and JSON reading. Pass `timeoutMs`, `signal`, `fetchImpl`, `attempts`, `delayMs` or `sleep` to override defaults.
 
 ## Non-functional requirements
 
@@ -31,13 +29,13 @@ project/
 
 ## File-by-file description
 
-| File                | Responsibility and exports                                             | Must not contain        |
-| ------------------- | ---------------------------------------------------------------------- | ----------------------- |
-| package.json        | ESM metadata and start, test, lint, format:check, build scripts        | Retry policy body       |
-| README.md           | Requirements and acceptance commands                                   | Implementation bodies   |
-| src/client.js       | mapConcurrent(items, limit, worker, signal), retry(operation, options) | Hard-coded API endpoint |
-| src/cli.js          | Demonstrates bounded mapping                                           | Worker-pool internals   |
-| test/client.test.js | Tests concurrency, ordering, errors, attempts, and injected sleep      | Real network calls      |
+| File                | Responsibility and exports                                        | Must not contain        |
+| ------------------- | ----------------------------------------------------------------- | ----------------------- |
+| package.json        | ESM metadata and start, test, lint, format:check, build scripts   | Retry policy body       |
+| README.md           | Requirements and acceptance commands                              | Implementation bodies   |
+| src/client.js       | Exports `mapConcurrent`, `retry`, `getJson` as described above    | Hard-coded API endpoint |
+| src/cli.js          | Demonstrates bounded mapping                                      | Worker-pool internals   |
+| test/client.test.js | Tests concurrency, ordering, errors, attempts, and injected sleep | Real network calls      |
 
 ## Step-by-step build guide
 
@@ -46,14 +44,15 @@ project/
 3. Let each worker claim one shared index at a time and write to that result index.
 4. Check AbortSignal before taking work and pass it to the worker.
 5. Implement retries with an explicit attempt bound and injected sleep.
-6. Test reordered completion, maximum active workers, rejection, and retry exhaustion.
+6. Classify HTTP errors, combine caller and deadline signals and clear the timer in `finally` after awaiting the whole operation.
+7. Test reordered completion, maximum active workers, rejection, retry exhaustion and abort during body reads.
 
 ## Acceptance criteria
 
-Run npm test, npm run lint, npm run format:check, and npm run build. Three tests pass. npm start prints PAY-1, PAY-2, PAY-3 in input order.
+Run `npm test`, `npm run lint`, `npm run format:check`, and `npm run build` here. Expect 12 project and 4 sibling task tests to pass. `npm start --silent` prints `PAY-1`, `PAY-2`, `PAY-3` on successive lines. The [stored output](../examples/project-demo/expected-output.txt) exercises the same entry point.
 
 ## Stretch goals
 
-- Add exponential backoff with injected deterministic jitter.
-- Add a per-operation timeout that passes AbortSignal to fetch.
+- Add jitter with an injected random source.
+- Add a separate whole-batch cancellation budget.
 - Add a circuit breaker around repeated remote failures.

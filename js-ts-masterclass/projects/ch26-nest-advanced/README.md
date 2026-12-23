@@ -1,76 +1,34 @@
-# Chapter 26 project: Nest advanced worker foundations
+# Chapter 26 learner project: advanced Nest workers and request policies
 
-Build a Nest module that handles domain events, schedules reconciliation work, abstracts a durable job queue and NATS JetStream broker, exposes API documentation, and supports graceful shutdown.
+Build the Chapter 26 reference service from the specification in [`../../solutions/ch26/project/README.md`](../../solutions/ch26/project/README.md). You are responsible for implementing the contract; use the chapter's examples to understand the concepts, not as a substitute for writing the project.
 
-## Functional requirements
+## Required outcomes
 
-1. Publish a transfer-created local event and handle it with an event listener.
-2. Deduplicate memory broker publication by stable event ID.
-3. Enqueue a reconciliation job once by stable tenant/date ID.
-4. Provide a Nest schedule entry point and an on-demand reconciliation method.
-5. Provide a JetStream adapter with a stable message ID and an in-memory broker for tests.
-6. Enable URI API versioning, OpenAPI, and Nest shutdown hooks in the app composition root.
+Your project must demonstrate:
 
-## Non-functional requirements
+- Local event delivery and a clear boundary between in-process events and durable work.
+- A queue port and callable reconciliation operation, with stable tenant/date job IDs.
+- At-least-once messaging reasoning: crash windows, acknowledgements, idempotency, retry bounds, and terminal failures.
+- Logging, timeout, and opt-in cache interceptors, including the warning that timeouts are not cancellation.
+- A cache policy that cannot reuse one tenant's private response for another tenant; no financial-balance caching without explicit consistency and invalidation design.
+- CQRS command/query separation plus a concise decision record explaining whether it is worthwhile for this service.
+- URI versioning, OpenAPI, liveness/readiness semantics, and a shutdown/drain policy.
+- Jest tests using `Test.createTestingModule()`, `overrideProvider()` for queue/cache ports, and Supertest for at least one versioned HTTP route.
 
-Use interfaces at broker and job boundaries, bound retries and concurrency in real workers, acknowledge broker messages only after durable handling, and drain the worker before shutdown. Redis, NATS, and PostgreSQL service integration are not contacted by this project test; those adapters remain unverified here.
+## Constraints
 
-## File structure
+Use strict TypeScript, ESM, Nest's default Jest tooling, and explicit provider tokens for interfaces. Use memory adapters for deterministic tests. Do not report Redis/BullMQ, PostgreSQL, or NATS as verified unless you ran integration tests against those services. Do not cache writes/errors, log secrets, or claim a cron expression coordinates replicas.
 
-```text
-ch26-nest-advanced/
-├── package.json
-├── tsconfig.json
-├── src/
-│   ├── app.module.ts
-│   ├── http-documentation.ts
-│   ├── jobs.ts
-│   ├── listener.ts
-│   ├── main.ts
-│   ├── messaging.ts
-│   └── scheduler.ts
-└── test/
-    └── advanced.test.js
-```
+## Build order
 
-## File-by-file contract
+Follow the 12 milestones in the reference specification: define ports; write memory adapters; wire local events; implement the callable worker; add the cron trigger; implement interceptors; add tenant-aware cache metadata and policy; add CQRS decision; configure docs/versioning/health; override provider tokens in tests; test worker drain; then add optional service-backed integration tests.
 
-- package.json: Nest advanced integrations, NATS split client, Jest, and scripts.
-- tsconfig.json: strict NodeNext and decorator metadata settings.
-- src/messaging.ts: DomainEvent, Broker, local publisher, memory deduplicating broker, and JetStream adapter. It must not own database transactions.
-- src/listener.ts: transfer-created event consumer. It must be idempotent for externally delivered events.
-- src/jobs.ts: Job, JobQueue, memory queue, and reconciliation use case. It must not hide unbounded concurrency.
-- src/scheduler.ts: daily schedule trigger only. It must not contain reconciliation SQL.
-- src/app.module.ts: composes event, scheduler, and worker providers.
-- src/http-documentation.ts: versioning and Swagger setup. It must not alter domain behavior.
-- src/main.ts: application bootstrap, OpenAPI setup, and shutdown hook enablement.
-- test/advanced.test.js: tests event delivery and in-memory deduplication. It must not connect to Redis, NATS, or Postgres.
+## Acceptance
 
-## Build guide
+Run the typecheck, test, lint, format, and build commands in the reference specification from the repository root. Record the actual test count and output. In the current recorded environment, Redis/PostgreSQL/Docker are not available and NATS is not running, so those service-backed checks must be marked **written, unverified in this environment**.
 
-1. Define the Broker and JobQueue ports.
-2. Implement memory adapters and test deduplication first.
-3. Add the local EventEmitter2 module for in-process events.
-4. Add the daily scheduler as a trigger that enqueues work instead of running a long report inline.
-5. Add a BullMQ adapter when Redis is available; preserve the same queue port and job ID policy.
-6. Add JetStream streams/consumers and stable publish IDs; test acknowledgements and redelivery against NATS.
-7. Add OpenAPI, versioning, health indicators, and shutdown draining.
+## Stretch
 
-## Acceptance criteria
-
-```bash
-npm install
-npm run typecheck
-npm test
-npm run lint
-npm run format:check
-npm run build
-```
-
-All commands pass with two Jest tests. Real Redis/BullMQ, NATS JetStream, and service health integrations are written as extensions and unverified in this environment.
-
-## Stretch goals
-
-- Implement a BullMQ queue adapter with retry/backoff and a Redis integration test.
-- Add a NATS durable pull consumer that acknowledges only after database commit.
-- Add cache invalidation, timeout/logging interceptors, and a Terminus readiness check.
+1. Add BullMQ with bounded concurrency and retry/backoff policies.
+2. Add an outbox-backed cache invalidation flow with a documented stale-data budget.
+3. Add Terminus checks for Postgres and NATS, then test ready/unready behavior against real dependencies.
