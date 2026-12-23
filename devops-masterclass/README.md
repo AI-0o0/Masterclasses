@@ -4,7 +4,7 @@ A zero-to-job-ready DevOps course built around one Notes API and PostgreSQL data
 
 ## Start here
 
-1. Read [PROGRESS.md](PROGRESS.md) to see verified and unverified work.
+1. Read the chapter list below and pick your starting point.
 2. Choose [browser Linux or installation](INSTALL.md). Windows learners should use WSL2; Codespaces is the no-install option.
 3. Read chapters in order. Run every command and record its output.
 4. Complete the chapter project before continuing. Use [assignments and questions](solutions/assignments.md) as a review pack.
@@ -66,7 +66,6 @@ A zero-to-job-ready DevOps course built around one Notes API and PostgreSQL data
 ## Existing project files
 
 - [API source](app/main.py), [requirements](app/requirements.txt), [Compose](app/compose.yaml), [Dockerfile](app/Dockerfile)
-- [CI](.github/workflows/ci.yml), [CD](.github/workflows/cd.yml)
 - [Terraform starter](infra/README.md), [observability starter](observability/README.md)
 - [capstone runbook](capstone/README.md), [assignments](solutions/assignments.md)
 - [Part milestone projects](capstone/milestones.md)
@@ -82,7 +81,6 @@ AWS remains the default cloud track. These chapters provide a parallel Azure imp
 | 37 | [Azure delivery with GitHub OIDC](chapters/37-azure-cicd.md) | Federated deployment |
 | 38 | [Azure operations and capstone](chapters/38-azure-operations-capstone.md) | Tested cloud evidence |
 
-Azure implementation files: [setup guide](AZURE.md), [Terraform starter](infra/azure/README.md), and [OIDC deployment workflow](.github/workflows/azure-cd.yml).
 
 ## Verification status
 

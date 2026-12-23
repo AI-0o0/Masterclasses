@@ -380,4 +380,4 @@ Complete the [Chapter 27 project specification](../../solutions/ch27/project/REA
 - [V8 profiling](https://v8.dev/docs/profile), [0x](https://github.com/davidmarkclements/0x), and [Clinic.js](https://clinicjs.org/)
 - [Autocannon](https://github.com/mcollina/autocannon) and [k6 documentation](https://grafana.com/docs/k6/latest/)
 - [node-postgres pool sizing](https://node-postgres.com/features/pooling) and PostgreSQL connection configuration
-- Revisit [Chapter 08: Event Loop](08-event-loop-and-async-javascript.md), [Chapter 10: Node Essentials](../part1-javascript/10-nodejs-essentials.md), and [Chapter 20: Observability](../part3-express/20-configuration-logging-observability.md)
+- Revisit [Chapter 08: Event Loop](../part1-javascript/08-event-loop-and-async-javascript.md), [Chapter 10: Node Essentials](../part1-javascript/10-nodejs-essentials.md), and [Chapter 20: Observability](../part3-express/20-configuration-logging-observability.md)

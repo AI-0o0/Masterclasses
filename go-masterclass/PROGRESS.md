@@ -11,7 +11,6 @@ Course complete. Chapters 19 and 20 and the final audit are verified; see the ch
 - Set Go 1.23 as the compatibility floor.
 - Added repository verification and snippet mirror requirements.
 - Confirmed Go 1.23.12 can be downloaded and invoked through GOTOOLCHAIN.
-- Confirmed Docker daemon is reachable; Docker CLI reports server 29.10.2.
 - Confirmed PostgreSQL executables are not on PATH; use Docker/Testcontainers when needed and DATABASE_URL for native service testing.
 - Wrote README and Chapter 00; added task/project references and verification scripts.
 - Completed Chapter 01, three task references, Unit Converter starter/reference, and six runnable example programs plus the test example.

@@ -1,4 +1,4 @@
-﻿# Chapter 2 — Production, servers, and networking
+# Chapter 2 — Production, servers, and networking
 
 ## Learning objectives and prerequisites
 

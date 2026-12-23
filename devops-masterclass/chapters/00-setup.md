@@ -1,4 +1,4 @@
-﻿# Chapter 0 — Setup, costs, and course workflow
+# Chapter 0 — Setup, costs, and course workflow
 
 ## Learning objectives and prerequisites
 

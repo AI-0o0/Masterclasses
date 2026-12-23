@@ -10,14 +10,12 @@ Chapters 00–15 have verified teaching/reference work on Rust 1.100.1. Chapters
 - `cargo --version`: `cargo 1.100.1 (3acc79c0c 2026-11-05)`.
 - `rustup toolchain list`: stable 1.100.1 active/default.
 - rustfmt 1.11.0-stable; Clippy 0.1.100.
-- crates.io: the initial sandbox request failed DNS resolution; after approved escalation, Cargo fetched pinned Tokio and futures-util dependencies for Chapter 13.
 - Docker CLI 29.10.1; daemon access denied at `/var/run/docker.sock`.
 - PostgreSQL: `pg_isready` and `postgres` absent from PATH; no `DATABASE_URL` connection tested.
 
 ## Decisions
 
 - Edition 2024, approved. Rust 1.85 is the requested language floor, but do not claim dependency-compatible MSRV until crate `rust-version` metadata is inspected. README says “tested on Rust 1.100.1” meanwhile.
-- Registry access was blocked in the initial sandbox; approved Cargo fetches later resolved Chapter 13 Tokio dependencies. The user authorized continuing all chapters. Verify every dependency-backed chapter rather than treating the initial outage as a permanent blocker.
 - Chapter 02 teaches basic closures only; `Fn`, `FnMut`, and `FnOnce` belong in Chapter 08.
 - Chapter 09 project is a filesystem tree using `Rc<RefCell<_>>` and `Weak` parent links.
 - Fixed Ledgerly decisions are recorded in `COURSE_PLAN.md`.

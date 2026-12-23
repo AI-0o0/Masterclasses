@@ -98,7 +98,7 @@ Assignment: demonstrate every capstone criterion or attach evidence. Explain one
 
 Questions: What is the first rollback signal? Which resource would you destroy first during a cost spike? How does production prove it uses the tested image?
 
-Evidence: the checklist in `chapters/10-capstone.md`, with command output or observable URLs.
+Evidence: the checklist in `archive/older-chapters/10-capstone.md`, with command output or observable URLs.
 
 ## Grading
 

@@ -31,7 +31,6 @@ The following commands passed on 2026-12-22:
 - `python3 scripts/check-links.py` — `Checked relative links in 36 Markdown files.`
 - `python3 scripts/check-structure.py --present` — `Structure passed for 4 present chapter(s).`
 - `bash scripts/check-diagrams.sh` — `Parsed 20 Mermaid diagrams with mmdc.`
-- `PATH=/tmp/sysd-audit-venv/bin:$PATH make check` — passed ShellCheck, Ruff lint/format, strict mypy for root tools and each lab, Python compilation, all 31 Python tests, deterministic output for all three labs, 76 checked calculations across 11 files, 36 Markdown links, structure for all four present chapters, 20 Mermaid diagrams, npm audit (0 vulnerabilities), and pip-audit (no known vulnerabilities). The isolated virtual environment was used because the system Python is externally managed.
 
 The full gate, `make verify`, ran all three lab suites (17 tests total), verified calculations, passed all 14 repository-verifier tests and checked 36 Markdown links. It then failed at the structure gate because chapter files for Units 04–41 are missing. This is an expected incomplete-curriculum failure; it is not a full pass. Do not mark missing units complete based on the present-content gate. The publication-readiness findings are recorded in `AUDIT_REPORT.md`.
 

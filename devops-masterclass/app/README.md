@@ -1,4 +1,4 @@
-﻿# Running API
+# Running API
 
 A small FastAPI service with PostgreSQL. Python 3.12 and PostgreSQL 16 are pinned in the container workflow. The health endpoint checks the database connection.
 

@@ -1,6 +1,6 @@
 # Part milestone projects
 
-These milestones make the 33-chapter course cumulative. Complete each before starting the next Part and keep the evidence in a private lab journal or repository `evidence/` directory that contains no secrets.
+These milestones make the 39-chapter course cumulative. Complete each before starting the next Part and keep the evidence in a private lab journal or repository `evidence/` directory that contains no secrets.
 
 ## Part 1 - Linux operator milestone
 

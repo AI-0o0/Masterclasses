@@ -1,4 +1,4 @@
-﻿# Chapter 1 — DevOps culture, lifecycle, and delivery metrics
+# Chapter 1 — DevOps culture, lifecycle, and delivery metrics
 
 ## Learning objectives and prerequisites
 
