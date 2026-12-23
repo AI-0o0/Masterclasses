@@ -29,30 +29,33 @@ A zero-to-job-ready DevOps course built around one Notes API and PostgreSQL data
 
 ### Part 2 - Build and ship
 
-| 9 | [DevOps lifecycle and metrics](chapters/09-devops-lifecycle.md) | Delivery workflow |
-| 10 | [Web apps and databases](chapters/10-web-apps-databases.md) | API, migration, backup |
-| 11 | [Nginx reverse proxy](chapters/11-nginx.md) | Local proxy |
-| 12 | [Docker fundamentals](chapters/12-docker.md) | First image |
-| 13 | [Production images and Compose](chapters/13-production-compose.md) | Secure stack |
-| 14 | [Testing and code quality](chapters/14-testing-quality.md) | Quality gate |
-| 15 | [GitHub Actions CI](chapters/15-github-actions.md) | Pull request pipeline |
-| 16 | [Continuous delivery](chapters/16-continuous-delivery.md) | Promotion and rollback |
+| 9 | [DevOps lifecycle and metrics](chapters/09-devops-lifecycle.md) | Delivery workflow |  
+|---|---|---|
+| 10 | [Web apps and databases](chapters/10-web-apps-databases.md) | API, migration, backup |  
+| 11 | [Nginx reverse proxy](chapters/11-nginx.md) | Local proxy |  
+| 12 | [Docker fundamentals](chapters/12-docker.md) | First image |  
+| 13 | [Production images and Compose](chapters/13-production-compose.md) | Secure stack |  
+| 14 | [Testing and code quality](chapters/14-testing-quality.md) | Quality gate |  
+| 15 | [GitHub Actions CI](chapters/15-github-actions.md) | Pull request pipeline |  
+| 16 | [Continuous delivery](chapters/16-continuous-delivery.md) | Promotion and rollback |  
 
 ### Part 3 - Infrastructure
 
-| 17 | [AWS fundamentals and IAM](chapters/17-aws-fundamentals.md) | Safe account |
-| 18 | [AWS networking and services](chapters/18-aws-networking.md) | Cloud architecture |
-| 19 | [Terraform basics](chapters/19-terraform-basics.md) | First plan |
-| 20 | [Advanced Terraform](chapters/20-terraform-advanced.md) | Modules and state |
-| 21 | [Ansible and immutable infrastructure](chapters/21-ansible-immutable.md) | Repeatable host |
-| 22 | [Kubernetes fundamentals](chapters/22-kubernetes.md) | kind cluster |
-| 23 | [Kubernetes in production](chapters/23-kubernetes-production.md) | Helm and RBAC |
-| 24 | [GitOps with Argo CD](chapters/24-gitops-argo.md) | Reconciled deployment |
-| 25 | [Deployment patterns](chapters/25-deployment-patterns.md) | Controlled rollout |
+| 17 | [AWS fundamentals and IAM](chapters/17-aws-fundamentals.md) | Safe account |  
+|---|---|---|
+| 18 | [AWS networking and services](chapters/18-aws-networking.md) | Cloud architecture |  
+| 19 | [Terraform basics](chapters/19-terraform-basics.md) | First plan |  
+| 20 | [Advanced Terraform](chapters/20-terraform-advanced.md) | Modules and state |  
+| 21 | [Ansible and immutable infrastructure](chapters/21-ansible-immutable.md) | Repeatable host |  
+| 22 | [Kubernetes fundamentals](chapters/22-kubernetes.md) | kind cluster |  
+| 23 | [Kubernetes in production](chapters/23-kubernetes-production.md) | Helm and RBAC |  
+| 24 | [GitOps with Argo CD](chapters/24-gitops-argo.md) | Reconciled deployment |  
+| 25 | [Deployment patterns](chapters/25-deployment-patterns.md) | Controlled rollout |  
 
 ### Part 4 - Operate and master
 
 | 26 | [Prometheus and Grafana](chapters/26-prometheus-grafana.md) | Dashboard |
+|---|---|---|
 | 27 | [Logs, traces, and alerting](chapters/27-logs-traces-alerting.md) | Correlated signal |
 | 28 | [DevSecOps](chapters/28-devsecops.md) | Supply-chain gate |
 | 29 | [SRE and incidents](chapters/29-sre-incidents.md) | Postmortem |
@@ -71,8 +74,8 @@ A zero-to-job-ready DevOps course built around one Notes API and PostgreSQL data
 ## Part 5 - Azure implementation track
 
 AWS remains the default cloud track. These chapters provide a parallel Azure implementation so the Notes API can be tested with an Azure for Students subscription.
-
 | 33 | [Azure foundations and student subscription](chapters/33-azure-foundations.md) | Safe subscription boundary |
+|---|---|---|
 | 34 | [Azure identity and networking](chapters/34-azure-identity-networking.md) | Keyless access design |
 | 35 | [Azure compute, containers, and data](chapters/35-azure-compute-data.md) | Container Apps path |
 | 36 | [Azure with Terraform](chapters/36-azure-terraform.md) | Reviewed Azure plan |
