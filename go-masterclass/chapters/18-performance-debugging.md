@@ -176,6 +176,129 @@ Expected output: balance=3800 err=<nil>.
 
 At the transfer guard, inspect balance and amount and step through the successful subtraction. For concurrency stalls, capture a goroutine profile and trace before adding logs that change timing. Strip sensitive request fields from any recorded artifacts.
 
+### 6. A benchmark you can trust, end to end
+
+The earlier sections describe benchmark discipline; this one shows the whole loop on one function. Suppose a report builder joins account lines with string concatenation in a loop. The naive version copies the growing string on every iteration, so cost grows with the square of the line count. The optimized version uses strings.Builder with a capacity estimate. Both must produce identical bytes, and the benchmark must prove the improvement instead of asserting it.
+
+~~~go
+package main
+
+import (
+	"fmt"
+	"strings"
+)
+
+func joinNaive(lines []string) string {
+	out := ""
+	for _, line := range lines {
+		out += line + "\n"
+	}
+	return out
+}
+
+func joinBuilder(lines []string) string {
+	var builder strings.Builder
+	size := 0
+	for _, line := range lines {
+		size += len(line) + 1
+	}
+	builder.Grow(size)
+	for _, line := range lines {
+		builder.WriteString(line)
+		builder.WriteByte('\n')
+	}
+	return builder.String()
+}
+
+func main() {
+	lines := []string{"account-1:10.00", "account-2:25.50", "account-3:7.25"}
+	fmt.Printf("identical=%t bytes=%d\n", joinNaive(lines) == joinBuilder(lines), len(joinBuilder(lines)))
+}
+~~~
+
+Expected output: identical=true bytes=47.
+
+The matching benchmark keeps the fixture outside the timer, resets the timer after setup, reports allocations, and stores results in a package-level sink so the compiler cannot delete the work:
+
+~~~go
+package report
+
+import "testing"
+
+var sink string
+
+func fixture() []string {
+	lines := make([]string, 1000)
+	for i := range lines {
+		lines[i] = "account-line"
+	}
+	return lines
+}
+
+func BenchmarkJoinNaive(b *testing.B) {
+	lines := fixture()
+	b.ReportAllocs()
+	b.ResetTimer()
+	for range b.N {
+		sink = joinNaive(lines)
+	}
+}
+
+func BenchmarkJoinBuilder(b *testing.B) {
+	lines := fixture()
+	b.ReportAllocs()
+	b.ResetTimer()
+	for range b.N {
+		sink = joinBuilder(lines)
+	}
+}
+~~~
+
+Run it with go test -run=^$ -bench=Join -benchmem -count=3 and compare medians, not single runs. Expect the builder version to allocate a small constant number of times while the naive version allocates once per line. If the numbers come out close on your machine, believe the numbers: with few lines the difference is noise, and the simpler code wins. A benchmark that cannot change your decision is decoration.
+
+> **Common mistakes:** benchmarking with tiny inputs that fit in cache and never occur in production; comparing runs from different machines or Go versions; optimizing a function that profiles show is 0.1 percent of request time; forgetting the sink, so the compiler removes the measured work.
+>
+> **Idiomatic way:** measure, change one thing, measure again, and keep the correctness test that proves output did not change.
+
+### 7. Reading a profile without guessing
+
+A profile answers one question: where did the samples land? Work top-down. Run the workload, collect a CPU profile, and read the flat column first; it shows time in the function itself, while the cumulative column includes everything it called. If one leaf function dominates flat time, optimize or avoid calling it. If time spreads across many small functions under one caller, the caller is issuing too much work, and the fix is usually fewer calls, batching, or caching with an explicit invalidation rule.
+
+For memory, separate two different problems. High alloc_space with stable inuse_space means churn: the program allocates and discards quickly, and the cost is garbage collection pressure. Rising inuse_space across identical requests means retention: something keeps references, such as an unbounded cache, a growing slice that is never trimmed, or goroutines that never exit. The fixes differ completely, which is why guessing from "memory is high" wastes days.
+
+Goroutine profiles settle concurrency questions. Thousands of goroutines blocked on the same channel receive means a producer stopped or a consumer died. Goroutines blocked in network reads with no deadline means a missing timeout. Capture the profile before restarting the process; after a restart the evidence is gone and the bug becomes folklore.
+
+### 8. GC pressure and the two knobs that matter
+
+Go's garbage collector trades CPU for memory. Two settings cover most production tuning. GOGC controls how much the heap may grow before collection; the default of 100 means the heap roughly doubles between cycles. GOMEMLIMIT sets a soft ceiling the runtime tries to respect by collecting earlier, which protects a container from being killed by the kernel when a traffic spike inflates the heap.
+
+The practical order is: set GOMEMLIMIT a little below the container limit, leave GOGC alone, and only revisit after profiles show GC consuming real CPU. Raising GOGC to reduce collection frequency without a memory ceiling is how a service trades a small CPU saving for an out-of-memory kill. Measure with the runtime metrics your observability already exports, such as heap in use and GC pause time, and change one knob at a time.
+
+~~~go
+package main
+
+import (
+	"fmt"
+	"runtime"
+)
+
+func main() {
+	var stats runtime.MemStats
+	runtime.ReadMemStats(&stats)
+	fmt.Printf("goroutines=%d heap_objects_positive=%t\n", runtime.NumGoroutine(), stats.HeapObjects > 0)
+}
+~~~
+
+Expected output: goroutines=1 heap_objects_positive=true.
+
+Reading MemStats directly suits a health endpoint or a test assertion. For continuous monitoring, export the same numbers through your metrics system from Chapter 15 instead of polling in a loop you invent.
+
+### 9. Debugging failures that only happen sometimes
+
+Intermittent failures need evidence capture, not more staring. Three tools cover most cases. The race detector (go test -race) finds unsynchronized shared access; run it in CI because races that pass locally fail under load. A goroutine dump, from SIGQUIT or the pprof goroutine endpoint, shows exactly where every goroutine waits during a stall. The execution trace shows scheduling and blocking over time when the question is why latency spiked rather than where code waits.
+
+When a test fails once in a hundred runs, do not rerun until green and move on. Record the seed or the failing input, shrink the case, and keep the reproduction as a regression test. A flaky test is a bug report about either the code or the test; deleting it deletes the report. If the flake is timing based, replace sleeps with synchronization: channels, condition variables, or a fake clock, the same injection habit from Chapter 17.
+
 ## Chapter Project — Profile and Optimize a Report Service
 
 ### Overview and learning goals
@@ -257,6 +380,10 @@ The starter is [projects/ch18-performance](../projects/ch18-performance/README.m
 - Pool only temporary reusable objects and measure the tradeoff.
 - Keep pprof private and protect profile artifacts.
 - Use Delve to inspect invariants in a focused reproduction.
+- Compare benchmark medians across repeated runs, with a sink and identical-output tests.
+- Churn and retention are different memory problems with different fixes.
+- Set GOMEMLIMIT below the container limit before touching GOGC.
+- Capture race, goroutine, and trace evidence before restarting away the bug.
 
 ## Self-check quiz
 
@@ -265,6 +392,8 @@ The starter is [projects/ch18-performance](../projects/ch18-performance/README.m
 3. Does a value-returned pointer always prove a heap allocation?
 4. Can a sync.Pool entry be relied upon to remain available?
 5. Why should pprof be private?
+6. alloc_space is high but inuse_space is flat across identical requests. What is happening and what do you optimize?
+7. Why set GOMEMLIMIT before raising GOGC?
 
 <details><summary>Answers</summary>
 
@@ -273,6 +402,8 @@ The starter is [projects/ch18-performance](../projects/ch18-performance/README.m
 3. No. Compiler escape analysis and inlining determine placement.
 4. No. The runtime may drop pooled items at any time.
 5. Profiles can expose sensitive stack/data context and consume resources.
+6. Allocation churn: objects are created and discarded quickly, so cost is GC pressure. Reduce allocations on the hot path.
+7. The limit protects the container from kernel OOM kills; raising GOGC alone trades CPU for unbounded heap growth.
 
 </details>
 
