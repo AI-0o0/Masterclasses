@@ -1,0 +1,3 @@
+auditor reads audit true
+operator reads audit false
+customer creates transfer false

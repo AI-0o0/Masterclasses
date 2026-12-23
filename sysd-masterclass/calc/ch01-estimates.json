@@ -1,0 +1,172 @@
+{
+  "calculations": [
+    {
+      "id": "ch01.avg_ingest_qps",
+      "inputs": {"events_per_day": 1200000, "seconds_per_day": 86400},
+      "expression": "events_per_day / seconds_per_day",
+      "expected": 13.8888888889,
+      "result_name": "average_ingest_qps",
+      "units": "events/s",
+      "display_tolerance": 0.0001,
+      "assumptions": ["1,200,000 accepted events per 24-hour day", "uniform daily average for the average-rate calculation"]
+    },
+    {
+      "id": "ch01.peak_ingest_qps",
+      "inputs": {"average_ingest_qps": 13.8888888889, "peak_factor": 6},
+      "expression": "average_ingest_qps * peak_factor",
+      "expected": 83.3333333334,
+      "result_name": "peak_ingest_qps",
+      "units": "events/s",
+      "display_tolerance": 0.0001,
+      "assumptions": ["peak is provisionally six times the daily average", "the peak factor is a scenario assumption, not a universal constant"]
+    },
+    {
+      "id": "ch01.status_read_write_ratio",
+      "inputs": {"status_reads_per_day": 12000000, "event_writes_per_day": 1200000},
+      "expression": "status_reads_per_day / event_writes_per_day",
+      "expected": 10,
+      "result_name": "status_reads_per_event_write",
+      "units": "reads/write",
+      "assumptions": ["12,000,000 status reads per day", "1,200,000 event writes per day"]
+    },
+    {
+      "id": "ch01.average_status_read_qps",
+      "inputs": {"status_reads_per_day": 12000000, "seconds_per_day": 86400},
+      "expression": "status_reads_per_day / seconds_per_day",
+      "expected": 138.8888888889,
+      "result_name": "average_status_read_qps",
+      "units": "reads/s",
+      "display_tolerance": 0.0001,
+      "assumptions": ["12,000,000 status reads per 24-hour day", "uniform daily average for the average-rate calculation"]
+    },
+    {
+      "id": "ch01.raw_storage_gb_per_day",
+      "inputs": {"events_per_day": 1200000, "bytes_per_event": 25000, "bytes_per_gb": 1000000000},
+      "expression": "events_per_day * bytes_per_event / bytes_per_gb",
+      "expected": 30,
+      "result_name": "raw_storage_gb_per_day",
+      "units": "GB/day",
+      "assumptions": ["25,000 bytes per retained event including its modeled metadata", "decimal storage units: 1 GB = 1,000,000,000 bytes"]
+    },
+    {
+      "id": "ch01.logical_retained_tb_90d",
+      "inputs": {"events_per_day": 1200000, "bytes_per_event": 25000, "retention_days": 90, "bytes_per_tb": 1000000000000},
+      "expression": "events_per_day * bytes_per_event * retention_days / bytes_per_tb",
+      "expected": 2.7,
+      "result_name": "logical_retained_storage_tb",
+      "units": "TB",
+      "assumptions": ["event volume stays constant for 90 days", "25,000 bytes per event includes modeled metadata but not indexes or replicas", "decimal storage units: 1 TB = 1,000,000,000,000 bytes"]
+    },
+    {
+      "id": "ch01.physical_retained_tb_90d",
+      "inputs": {"logical_retained_tb": 2.7, "replica_count": 3, "index_metadata_factor": 1.2},
+      "expression": "logical_retained_tb * replica_count * index_metadata_factor",
+      "expected": 9.72,
+      "result_name": "planning_storage_tb",
+      "units": "TB",
+      "assumptions": ["three full copies are modeled", "indexes and operational metadata add 20 percent to copied logical bytes", "this is a planning envelope, not provisioned capacity"]
+    },
+    {
+      "id": "ch01.peak_delivery_qps",
+      "inputs": {"peak_ingest_qps": 83.3333333334, "destinations_per_event": 6},
+      "expression": "peak_ingest_qps * destinations_per_event",
+      "expected": 500.0000000004,
+      "result_name": "peak_delivery_attempts_qps",
+      "units": "attempts/s",
+      "display_tolerance": 0.0001,
+      "assumptions": ["each accepted event targets six destinations on average", "the six destinations are treated as six attempts before retries"]
+    },
+    {
+      "id": "ch01.wire_egress_mbps",
+      "inputs": {"peak_delivery_attempts_qps": 500, "bytes_per_event": 25000, "wire_overhead_fraction": 0.15, "bits_per_byte": 8, "bits_per_mbps": 1000000},
+      "expression": "peak_delivery_attempts_qps * bytes_per_event * (1 + wire_overhead_fraction) * bits_per_byte / bits_per_mbps",
+      "expected": 115,
+      "result_name": "peak_wire_egress_mbps",
+      "units": "Mbps",
+      "assumptions": ["25,000-byte event body per delivery", "15 percent illustrative protocol and framing overhead", "decimal network rate: 1 Mbps = 1,000,000 bits/s", "retry traffic and TLS record variance are excluded"]
+    },
+    {
+      "id": "ch01.inflight_deliveries",
+      "inputs": {"peak_delivery_attempts_qps": 500, "mean_response_seconds": 0.3},
+      "expression": "peak_delivery_attempts_qps * mean_response_seconds",
+      "expected": 150,
+      "result_name": "mean_inflight_deliveries",
+      "units": "requests",
+      "assumptions": ["arrival rate is 500 delivery attempts/s", "mean time in the delivery system is 0.3 seconds", "Little's Law is applied to a stable interval; queueing delay is included only if the 0.3-second boundary includes it"]
+    },
+    {
+      "id": "ch01.dc_rtt_ms",
+      "inputs": {"round_trip_nanoseconds": 500000, "nanoseconds_per_millisecond": 1000000},
+      "expression": "round_trip_nanoseconds / nanoseconds_per_millisecond",
+      "expected": 0.5,
+      "result_name": "same_datacenter_round_trip",
+      "units": "ms",
+      "assumptions": ["historical 2007 lecture value is 500,000 ns", "conversion uses 1,000,000 ns per ms"]
+    },
+    {
+      "id": "ch01.network_1mb_ms",
+      "inputs": {"network_transfer_nanoseconds": 10000000, "nanoseconds_per_millisecond": 1000000},
+      "expression": "network_transfer_nanoseconds / nanoseconds_per_millisecond",
+      "expected": 10,
+      "result_name": "network_transfer_1mb_time",
+      "units": "ms",
+      "assumptions": ["historical lecture table lists 10,000,000 ns for its network-transfer row", "conversion uses 1,000,000 ns per ms"]
+    },
+    {
+      "id": "ch01.cross_continent_rtt_ms",
+      "inputs": {"round_trip_nanoseconds": 150000000, "nanoseconds_per_millisecond": 1000000},
+      "expression": "round_trip_nanoseconds / nanoseconds_per_millisecond",
+      "expected": 150,
+      "result_name": "cross_continent_round_trip",
+      "units": "ms",
+      "assumptions": ["historical lecture value is 150,000,000 ns", "conversion uses 1,000,000 ns per ms"]
+    },
+    {
+      "id": "ch01.exercise01_average_qps",
+      "inputs": {"requests_per_day": 3000000, "seconds_per_day": 86400},
+      "expression": "requests_per_day / seconds_per_day",
+      "expected": 34.7222222222,
+      "result_name": "exercise_average_qps",
+      "units": "requests/s",
+      "display_tolerance": 0.0001,
+      "assumptions": ["3,000,000 requests in a 24-hour day", "uniform daily average"]
+    },
+    {
+      "id": "ch01.exercise01_peak_qps",
+      "inputs": {"average_qps": 34.7222222222, "peak_factor": 8},
+      "expression": "average_qps * peak_factor",
+      "expected": 277.7777777776,
+      "result_name": "exercise_peak_qps",
+      "units": "requests/s",
+      "display_tolerance": 0.0001,
+      "assumptions": ["peak is assumed to be eight times average for this exercise only"]
+    },
+    {
+      "id": "ch01.exercise02_daily_storage_gb",
+      "inputs": {"records_per_day": 80000, "bytes_per_record": 1500, "bytes_per_gb": 1000000000},
+      "expression": "records_per_day * bytes_per_record / bytes_per_gb",
+      "expected": 0.12,
+      "result_name": "exercise_raw_storage_per_day",
+      "units": "GB/day",
+      "assumptions": ["80,000 records/day", "1,500 bytes per record including stored metadata", "decimal GB"]
+    },
+    {
+      "id": "ch01.exercise02_physical_storage_gb",
+      "inputs": {"records_per_day": 80000, "bytes_per_record": 1500, "retention_days": 30, "replica_count": 3, "bytes_per_gb": 1000000000},
+      "expression": "records_per_day * bytes_per_record * retention_days * replica_count / bytes_per_gb",
+      "expected": 10.8,
+      "result_name": "exercise_physical_storage",
+      "units": "GB",
+      "assumptions": ["constant record rate for 30 days", "three full copies", "indexes, backups and free-space headroom excluded", "decimal GB"]
+    },
+    {
+      "id": "ch01.exercise03_inflight",
+      "inputs": {"arrival_rate_per_second": 12000, "mean_response_seconds": 0.025},
+      "expression": "arrival_rate_per_second * mean_response_seconds",
+      "expected": 300,
+      "result_name": "exercise_mean_inflight",
+      "units": "requests",
+      "assumptions": ["12,000 requests/s sustained during the interval", "mean time in system is 25 ms = 0.025 s", "system is stable over the measurement interval"]
+    }
+  ]
+}

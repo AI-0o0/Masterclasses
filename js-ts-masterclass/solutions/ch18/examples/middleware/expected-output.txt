@@ -1,0 +1,7 @@
+before /ok
+handler
+finish 200
+ok status 200
+before /boom
+error ledger unavailable
+boom status 503 dependency_unavailable

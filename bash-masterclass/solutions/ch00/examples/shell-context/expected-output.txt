@@ -1,0 +1,3 @@
+program=bash
+interactive=no
+stdin-is-tty=no

@@ -1,0 +1,25 @@
+{
+  "name": "ch20-observable-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.15.1 <27"
+  },
+  "dependencies": {
+    "@prometheus-io/client": "0.16.1",
+    "pino": "10.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "vitest": "5.1.2"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "eslint src test",
+    "format:check": "prettier --check src test package.json tsconfig.json README.md",
+    "build": "tsc"
+  }
+}

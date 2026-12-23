@@ -17,12 +17,12 @@ Checked on 2026-12-21 from the Masterclasses workspace.
 
 ## Handoff state
 
-- Current chapter: 09 Promises, async/await and Concurrency Patterns.
+- Current chapter: 26 Nest Advanced Topics. Chapters 17–25 are verified.
 - Completed: environment probes, course plan, README/root configuration, Chapters 00–08, task material, reference projects and committed npm lockfile.
 - Full root verification under Node v26.15.1 passed through Chapter 08: eight workspaces, 26 tests, lint, Prettier, syntax builds, 90 expected-output examples, 89 source-linked snippets, and two isolated intentional JavaScript failures. Chapter 08 contributes 15 event-loop puzzles and three visualizer tests.
 - Environment: host Node v26.14.0/npm v12.2.3; exact course runtime installed temporarily from the official Node v26.15.1 distribution, bundling npm v11.21.3. Registry, Docker daemon, PostgreSQL 18 container and NATS 2.15.4 JetStream container were probed. Details and limitations are above.
 - Decisions: ESM throughout; npm workspaces; Node 26 LTS baseline pinned to 26.15.1; TypeScript 6.0.3 is pinned because typescript-eslint 8.77.0 accepts TypeScript below 6.1 while registry latest 7.1.2 is outside that peer range. This compatibility deviation is documented. Use tsx for development and tsc for builds; strict flags from the brief; Express 5.3.0; Nest core 12.7.4; Vitest for TypeScript/Express and Jest for Nest; PostgreSQL/pg/Drizzle; jose for JWT; bigint minor units; in-memory adapters where external services are unavailable.
-- Open issues: Chapters 09–29 remain unwritten. The finished-course theory and template audit is pending. Root formatting checks project source/config files but do not format-check all Markdown. External service integration and Docker workflows have not yet been implemented as course workspaces.
+- Open issues: Chapters 26–29 remain unwritten. The finished-course theory and template audit is pending. Root formatting checks project source/config files but do not format-check all Markdown. External service integration and Docker workflows have not yet been implemented as course workspaces. Root package uses @prometheus-io/client 0.16.1; npm audit still reports four moderate vulnerabilities, including the Jest tree. Chapter 19's real PostgreSQL adapter is a follow-up and remains unverified without DATABASE_URL. Chapter 20 uses an in-process metrics registry and fake readiness checks; OpenTelemetry collector integration remains an extension. Chapter 21 uses real Argon2 and jose primitives; refresh-token persistence is an extension. Chapter 22's PostgreSQL/Testcontainers integration path is documented but unverified. Nest Jest runs use Node's experimental VM modules flag and emit Node's experimental warning. Chapter 24's memory repository is verified; real PostgreSQL/Drizzle migration checks remain unverified. Chapter 25's throttler module typechecks and Node imports the package, but the Jest ESM dependency cycle prevents runtime verification.
 - Verification policy: do not mark a chapter complete until its examples and project checks pass. Do not report skipped or service-blocked checks as passed.
 
 ## Chapter checklist
@@ -44,15 +44,15 @@ Checked on 2026-12-21 from the Masterclasses workspace.
 - [ ] 14 Functions, Objects, Classes and Enums in TypeScript
 - [ ] 15 Generics and Type-Level Programming
 - [ ] 16 TypeScript in the Real World
-- [ ] 17 HTTP and Node Servers from Scratch
-- [ ] 18 Express in Depth
-- [ ] 19 Databases with Express
-- [ ] 20 Configuration, Logging and Observability
-- [ ] 21 Security and Authentication
-- [ ] 22 Testing and Architecture of Express Services
-- [ ] 23 NestJS Foundations and Theory
-- [ ] 24 Nest: Data, Validation and Configuration
-- [ ] 25 Nest: Authentication and Authorization
+- [x] 17 HTTP and Node Servers from Scratch — typecheck, 3 tests, lint, format, build, expected outputs and snippets passed.
+- [x] 18 Express in Depth — typecheck, 4 tests, lint, format, build, expected output and snippets passed.
+- [x] 19 Databases with Express — typecheck, 4 tests, lint, format, build, expected output and snippets passed; database integration is explicitly unverified.
+- [x] 20 Configuration, Logging and Observability — typecheck, 5 tests, lint, format, build, expected output and snippets passed.
+- [x] 21 Security and Authentication — typecheck, 5 tests, lint, format, build, expected output and snippets passed.
+- [x] 22 Testing and Architecture of Express Services — typecheck, 4 tests, lint, format, build, expected output and snippets passed; integration extensions explicitly unverified.
+- [x] 23 NestJS Foundations and Theory — typecheck, Jest test, lint, format, build, expected output and snippets passed.
+- [x] 24 Nest: Data, Validation and Configuration — typecheck, Jest test, lint, format, build, expected outputs and snippets passed; database integration explicitly unverified.
+- [x] 25 Nest: Authentication and Authorization — typecheck, 2 Jest HTTP tests, lint, format, build, expected output and snippets passed; throttler integration explicitly unverified under Jest ESM.
 - [ ] 26 Nest: Advanced Topics
 - [ ] 27 Performance and Debugging Node Services
 - [ ] 28 Shipping Node/TypeScript

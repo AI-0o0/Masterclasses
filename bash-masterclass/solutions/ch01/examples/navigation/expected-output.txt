@@ -1,0 +1,2 @@
+entered directory named: working dir
+returned to starting directory

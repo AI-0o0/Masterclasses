@@ -1,0 +1,42 @@
+{
+  "runner": "ch00-slo-budget.py",
+  "calculations": [
+    {
+      "id": "ch00.request_error_budget",
+      "inputs": {
+        "valid_requests": 100000000,
+        "objective": 0.999
+      },
+      "expression": "valid_requests * (1 - objective)",
+      "expected": 100000,
+      "result_name": "allowed_bad_requests",
+      "units": "bad requests",
+      "tolerance": 1e-09,
+      "display_tolerance": 1e-09
+    },
+    {
+      "id": "ch00.slo_time_budget_seconds",
+      "inputs": {"window_days": 30, "seconds_per_day": 86400, "objective": 0.999},
+      "expression": "window_days * seconds_per_day * (1 - objective)",
+      "expected": 2592,
+      "result_name": "time_budget_seconds",
+      "units": "seconds"
+    },
+    {
+      "id": "ch00.slo_time_budget_minutes",
+      "inputs": {"window_days": 30, "seconds_per_day": 86400, "seconds_per_minute": 60, "objective": 0.999},
+      "expression": "window_days * seconds_per_day * (1 - objective) / seconds_per_minute",
+      "expected": 43.2,
+      "result_name": "time_budget_minutes",
+      "units": "minutes"
+    },
+    {
+      "id": "ch00.quiz_error_budget_requests",
+      "inputs": {"valid_requests": 50000000, "objective": 0.999},
+      "expression": "valid_requests * (1 - objective)",
+      "expected": 50000,
+      "result_name": "quiz_error_budget_requests",
+      "units": "bad requests"
+    }
+  ]
+}

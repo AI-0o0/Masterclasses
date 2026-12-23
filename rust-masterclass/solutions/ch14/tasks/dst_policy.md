@@ -1,0 +1,3 @@
+# Reference policy: repeated business hour
+
+The report's business zone is `America/New_York`. Stored event values must be RFC3339 timestamps with an explicit offset, converted to instants for filtering and ordering. During a fall-back overlap, both occurrences are valid and remain distinct by UTC instant; the original offset is retained for audit display. A nonexistent local wall time is rejected at ingestion. The report day is computed using an explicitly versioned timezone database in the deployment. Test the instants immediately before, during, and after the 2026 fall-back transition. Never infer an offset from the machine's local timezone.

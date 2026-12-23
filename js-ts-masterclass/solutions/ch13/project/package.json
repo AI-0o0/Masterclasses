@@ -1,0 +1,16 @@
+{
+  "name": "ch13-payment-state-machine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.15.1 <27"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "eslint src test",
+    "format:check": "prettier --check src test package.json tsconfig.json README.md",
+    "build": "tsc"
+  }
+}

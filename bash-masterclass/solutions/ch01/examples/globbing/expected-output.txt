@@ -1,0 +1,11 @@
+default unmatched: <fixture/missing*>
+nullglob: unmatched loop skipped
+dotglob entries:
+  .hidden
+  one.log
+  sub
+globstar log files:
+  fixture/one.log
+  fixture/sub/two.log
+accepted non-Markdown nameextglob excluding Markdown:
+failglob: unmatched pattern rejected

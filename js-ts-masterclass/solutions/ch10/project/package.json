@@ -1,0 +1,14 @@
+{
+  "name": "@course/ch10-log-pipeline",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.15.1 <27"
+  },
+  "scripts": {
+    "test": "node --test",
+    "lint": "eslint src test",
+    "format:check": "prettier --check src test package.json README.md",
+    "build": "node --check src/processor.js && node --check src/cli.js"
+  }
+}

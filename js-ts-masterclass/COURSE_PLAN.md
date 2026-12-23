@@ -218,15 +218,15 @@ Further reading per chapter includes relevant MDN, the ECMAScript spec with guid
 - [ ] 14 Functions, Objects, Classes and Enums in TypeScript
 - [ ] 15 Generics and Type-Level Programming
 - [ ] 16 TypeScript in the Real World
-- [ ] 17 HTTP and Node Servers from Scratch
-- [ ] 18 Express in Depth
-- [ ] 19 Databases with Express
-- [ ] 20 Configuration, Logging and Observability
-- [ ] 21 Security and Authentication
-- [ ] 22 Testing and Architecture of Express Services
-- [ ] 23 NestJS Foundations and Theory
-- [ ] 24 Nest: Data, Validation and Configuration
-- [ ] 25 Nest: Authentication and Authorization
+- [x] 17 HTTP and Node Servers from Scratch — typecheck, 3 tests, lint, format, build, 125 stored outputs, and 128 snippets verified.
+- [x] 18 Express in Depth — typecheck, 4 tests, lint, format, build, stored output, and snippets verified.
+- [x] 19 Databases with Express — repository project typecheck, 4 tests, lint, format, build, stored output, and snippets verified; PostgreSQL adapter remains an extension.
+- [x] 20 Configuration, Logging and Observability — typecheck, 5 tests, lint, format, build, stored output, and snippets verified.
+- [x] 21 Security and Authentication — typecheck, 5 tests, lint, format, build, stored output, and snippets verified; refresh persistence remains an extension.
+- [x] 22 Testing and Architecture of Express Services — typecheck, 4 tests, lint, format, build, stored output, and snippets verified; external database/Testcontainers checks remain unverified extensions.
+- [x] 23 NestJS Foundations and Theory — typecheck, Jest test, lint, format, build, stored output, and snippets verified under Nest 12.7.4.
+- [x] 24 Nest: Data, Validation and Configuration — typecheck, Jest test, lint, format, build, stored outputs, and snippets verified; real PostgreSQL/Drizzle adapter remains an explicit unverified extension.
+- [x] 25 Nest: Authentication and Authorization — typecheck, 2 Jest HTTP tests, lint, format, build, expected output and snippets passed; throttler integration explicitly unverified under Jest ESM.
 - [ ] 26 Nest: Advanced Topics
 - [ ] 27 Performance and Debugging Node Services
 - [ ] 28 Shipping Node/TypeScript

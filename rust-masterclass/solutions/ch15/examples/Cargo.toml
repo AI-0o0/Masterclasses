@@ -1,0 +1,39 @@
+[package]
+name = "ch15-http-examples"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+
+[dependencies]
+axum = { version = "0.8.9", features = ["json"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tokio = { version = "1.55.0", features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
+tower-http = { version = "0.7.1", features = ["limit", "timeout", "trace"] }
+tracing = "0.1.45"
+utoipa = { version = "5.5.0", features = ["axum_extras"] }
+tower = { version = "0.5.2", features = ["util"] }
+
+[[example]]
+name = "routes_state"
+path = "routes_state.rs"
+[[example]]
+name = "json_validation"
+path = "json_validation.rs"
+[[example]]
+name = "api_errors"
+path = "api_errors.rs"
+[[example]]
+name = "middleware_limits"
+path = "middleware_limits.rs"
+[[example]]
+name = "reqwest_client"
+path = "reqwest_client.rs"
+[[example]]
+name = "openapi"
+path = "openapi.rs"
+
+[[bin]]
+name = "task_validate_note"
+path = "../tasks/validate_note.rs"

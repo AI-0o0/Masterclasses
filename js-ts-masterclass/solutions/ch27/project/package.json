@@ -1,0 +1,17 @@
+{
+  "name": "ch27-node-performance",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.15.1 <27"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsc && NODE_OPTIONS=--experimental-vm-modules npx --no-install jest --runInBand",
+    "lint": "eslint src test",
+    "format:check": "prettier --check src test package.json tsconfig.json README.md",
+    "build": "tsc",
+    "start": "node dist/main.js"
+  }
+}

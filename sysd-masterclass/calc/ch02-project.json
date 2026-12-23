@@ -1,0 +1,49 @@
+{
+  "calculations": [
+    {
+      "id": "ch02.project_average_qps",
+      "inputs": {"requests_per_hour": 90000, "seconds_per_hour": 3600},
+      "expression": "requests_per_hour / seconds_per_hour",
+      "expected": 25,
+      "result_name": "average_requests_per_second",
+      "units": "requests/s",
+      "assumptions": ["90,000 overview requests in one hour", "requests are uniform within the hour for the average"]
+    },
+    {
+      "id": "ch02.project_peak_qps",
+      "inputs": {"average_requests_per_second": 25, "peak_factor": 4},
+      "expression": "average_requests_per_second * peak_factor",
+      "expected": 100,
+      "result_name": "scenario_peak_requests_per_second",
+      "units": "requests/s",
+      "assumptions": ["average is 25 requests/s from the hourly volume", "4x is an explicit planning scenario, not a measured traffic peak"]
+    },
+    {
+      "id": "ch02.project_backend_attempts",
+      "inputs": {"scenario_peak_requests_per_second": 100, "downstream_calls_per_request": 3},
+      "expression": "scenario_peak_requests_per_second * downstream_calls_per_request",
+      "expected": 300,
+      "result_name": "scenario_peak_downstream_attempts_per_second",
+      "units": "attempts/s",
+      "assumptions": ["peak parent request rate is 100 requests/s", "each request issues one attempt to each of three dependencies", "no retries or hedges included"]
+    },
+    {
+      "id": "ch02.project_payload_bandwidth",
+      "inputs": {"scenario_peak_requests_per_second": 100, "average_bytes_per_response": 12000, "bits_per_byte": 8, "bits_per_mbps": 1000000},
+      "expression": "scenario_peak_requests_per_second * average_bytes_per_response * bits_per_byte / bits_per_mbps",
+      "expected": 9.6,
+      "result_name": "scenario_peak_payload_bandwidth_mbps",
+      "units": "Mbps",
+      "assumptions": ["scenario peak is 100 responses/s", "12,000 average response-body bytes", "headers and wire overhead excluded", "decimal Mbps"]
+    },
+    {
+      "id": "ch02.project_mean_inflight",
+      "inputs": {"scenario_peak_requests_per_second": 100, "mean_boundary_time_seconds": 0.2},
+      "expression": "scenario_peak_requests_per_second * mean_boundary_time_seconds",
+      "expected": 20,
+      "result_name": "scenario_mean_requests_in_system",
+      "units": "requests",
+      "assumptions": ["scenario request rate is 100 requests/s", "candidate mean admission-through-completion time is 0.20 seconds", "same boundary and stable interval; this is not a p95 or p99 estimate"]
+    }
+  ]
+}

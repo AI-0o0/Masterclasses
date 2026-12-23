@@ -1,0 +1,33 @@
+{
+  "name": "ch25-nest-auth",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.15.1 <27"
+  },
+  "dependencies": {
+    "@nestjs/common": "12.7.4",
+    "@nestjs/core": "12.7.4",
+    "@nestjs/platform-express": "12.7.4",
+    "@nestjs/throttler": "6.8.0",
+    "jose": "6.3.1",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/jest": "30.0.0",
+    "@types/node": "26.6.12",
+    "@types/supertest": "6.0.3",
+    "jest": "30.5.2",
+    "supertest": "7.3.2"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsc && NODE_OPTIONS=--experimental-vm-modules npx --no-install jest --runInBand",
+    "lint": "eslint src test",
+    "format:check": "prettier --check src test package.json tsconfig.json README.md",
+    "build": "tsc"
+  }
+}

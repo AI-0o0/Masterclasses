@@ -1,0 +1,38 @@
+{
+  "name": "@ledgerly/api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=26.15.1 <27" },
+  "scripts": {
+    "typecheck": "npm run build --workspace @ledgerly/domain && npm run build --workspace @ledgerly/contracts && npm run build --workspace @ledgerly/platform && tsc --noEmit",
+    "test": "npm run build --workspace @ledgerly/domain && npm run build --workspace @ledgerly/contracts && npm run build --workspace @ledgerly/platform && tsc && NODE_OPTIONS=--experimental-vm-modules npx --no-install jest --runInBand",
+    "lint": "eslint src test",
+    "format:check": "prettier --check src test package.json tsconfig.json README.md",
+    "build": "npm run build --workspace @ledgerly/domain && npm run build --workspace @ledgerly/contracts && npm run build --workspace @ledgerly/platform && tsc",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@ledgerly/contracts": "1.0.0",
+    "@ledgerly/domain": "1.0.0",
+    "@ledgerly/platform": "1.0.0",
+    "@nestjs/common": "12.7.4",
+    "@nestjs/core": "12.7.4",
+    "@nestjs/platform-express": "12.7.4",
+    "@nestjs/swagger": "12.2.0",
+    "argon2": "0.45.3",
+    "jose": "6.3.1",
+    "pg": "8.23.1",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/jest": "30.0.0",
+    "@types/node": "26.6.12",
+    "@types/supertest": "6.0.3",
+    "jest": "30.5.2",
+    "supertest": "7.3.2"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "calculations": [
+    {
+      "id": "ch02.response_bandwidth",
+      "inputs": {"responses_per_second": 200, "average_bytes_per_response": 16000, "bits_per_byte": 8, "bits_per_mbps": 1000000},
+      "expression": "responses_per_second * average_bytes_per_response * bits_per_byte / bits_per_mbps",
+      "expected": 25.6,
+      "result_name": "payload_bandwidth_mbps",
+      "units": "Mbps",
+      "assumptions": ["200 completed responses/s at the measured boundary", "16,000 average body bytes/response", "headers, TLS framing, retransmissions, and request bytes excluded", "decimal Mbps is 1,000,000 bits/s"]
+    },
+    {
+      "id": "ch02.fanout_p99_100",
+      "inputs": {"branches": 100, "branch_meets_threshold_probability": 0.99, "percent_per_probability": 100},
+      "expression": "(1 - branch_meets_threshold_probability ** branches) * percent_per_probability",
+      "expected": 63.3967658727,
+      "result_name": "chance_at_least_one_slow_branch_pct",
+      "units": "%",
+      "display_tolerance": 0.0001,
+      "assumptions": ["100 required independent branches", "identical branches each meet their individual p99 threshold with probability 0.99", "the aggregate exceeds that threshold if at least one branch does"]
+    },
+    {
+      "id": "ch02.hedge_extra_attempts",
+      "inputs": {"parent_requests_per_second": 600, "hedged_fraction": 0.01, "attempts_per_hedge": 1},
+      "expression": "parent_requests_per_second * hedged_fraction * attempts_per_hedge",
+      "expected": 6,
+      "result_name": "extra_hedged_attempts_per_second",
+      "units": "attempts/s",
+      "assumptions": ["600 parent requests/s", "1 percent of parent requests trigger one hedge", "exactly one additional attempt per triggered hedge and no retry chain"]
+    },
+    {
+      "id": "ch02.littles_law_inflight",
+      "inputs": {"arrival_rate_requests_per_second": 120, "mean_time_seconds": 0.25},
+      "expression": "arrival_rate_requests_per_second * mean_time_seconds",
+      "expected": 30,
+      "result_name": "mean_requests_in_system",
+      "units": "requests",
+      "assumptions": ["stable interval with 120 requests/s average arrival rate", "mean time is 0.25 seconds from acceptance through completion", "rate and duration use the same system boundary"]
+    },
+    {
+      "id": "ch02.mm1_80_mean_time",
+      "inputs": {"service_rate_per_second": 100, "arrival_rate_per_second": 80},
+      "expression": "1 / (service_rate_per_second - arrival_rate_per_second)",
+      "expected": 0.05,
+      "result_name": "mm1_mean_system_time_80_per_second",
+      "units": "s",
+      "assumptions": ["M/M/1: Poisson arrivals, exponential independent service times, one work-conserving server, FCFS", "service rate is 100 requests/s and arrival rate is 80 requests/s", "stable system with arrival rate below service rate"]
+    },
+    {
+      "id": "ch02.mm1_95_mean_time",
+      "inputs": {"service_rate_per_second": 100, "arrival_rate_per_second": 95},
+      "expression": "1 / (service_rate_per_second - arrival_rate_per_second)",
+      "expected": 0.2,
+      "result_name": "mm1_mean_system_time_95_per_second",
+      "units": "s",
+      "assumptions": ["M/M/1: Poisson arrivals, exponential independent service times, one work-conserving server, FCFS", "service rate is 100 requests/s and arrival rate is 95 requests/s", "stable system with arrival rate below service rate"]
+    }
+  ]
+}

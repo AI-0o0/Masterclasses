@@ -1,0 +1,3 @@
+bash-array-count=3
+bash-array-item=two words
+posix-loop=alpha,beta,gamma,

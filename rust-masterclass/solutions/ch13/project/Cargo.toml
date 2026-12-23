@@ -1,0 +1,10 @@
+[package]
+name = "async-payment-pipeline"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+
+[workspace]
+
+[dependencies]
+tokio = { version = "=1.44.2", features = ["rt-multi-thread", "macros", "sync", "time", "signal", "test-util"] }

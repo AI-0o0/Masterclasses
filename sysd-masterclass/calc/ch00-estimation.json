@@ -1,0 +1,92 @@
+{
+  "calculations": [
+    {
+      "id": "ch00.peak_ingress_bytes_per_second",
+      "inputs": {"peak_events_per_second": 2000, "average_payload_bytes": 2048},
+      "expression": "peak_events_per_second * average_payload_bytes",
+      "expected": 4096000,
+      "result_name": "peak_ingress_bytes_per_second",
+      "units": "bytes/s"
+    },
+    {
+      "id": "ch00.peak_monthly_event_upper_bound",
+      "inputs": {"peak_events_per_second": 2000, "days_per_month": 30, "hours_per_day": 24, "seconds_per_hour": 3600},
+      "expression": "peak_events_per_second * days_per_month * hours_per_day * seconds_per_hour",
+      "expected": 5184000000,
+      "result_name": "peak_monthly_event_upper_bound",
+      "units": "events/month"
+    },
+    {
+      "id": "ch00.average_monthly_event_count",
+      "inputs": {"average_events_per_second": 100, "days_per_month": 30, "hours_per_day": 24, "seconds_per_hour": 3600},
+      "expression": "average_events_per_second * days_per_month * hours_per_day * seconds_per_hour",
+      "expected": 259200000,
+      "result_name": "average_monthly_event_count",
+      "units": "events/month"
+    },
+    {
+      "id": "ch00.ten_x_peak_ingress_mbps",
+      "inputs": {"peak_events_per_second": 20000, "average_payload_bytes": 2048},
+      "expression": "peak_events_per_second * average_payload_bytes / 1000000",
+      "expected": 40.96,
+      "result_name": "ten_x_peak_ingress_MB_per_second",
+      "units": "MB/s"
+    },
+    {
+      "id": "ch00.ten_x_average_events_per_second",
+      "inputs": {"average_events_per_second": 100, "scale_factor": 10},
+      "expression": "average_events_per_second * scale_factor",
+      "expected": 1000,
+      "result_name": "ten_x_average_events_per_second",
+      "units": "events/s"
+    },
+    {
+      "id": "ch00.ten_x_average_monthly_events",
+      "inputs": {"average_events_per_second": 1000, "days_per_month": 30, "hours_per_day": 24, "seconds_per_hour": 3600},
+      "expression": "average_events_per_second * days_per_month * hours_per_day * seconds_per_hour",
+      "expected": 2592000000,
+      "result_name": "ten_x_average_monthly_events",
+      "units": "events/month"
+    },
+    {
+      "id": "ch00.peak_to_average_factor",
+      "inputs": {"peak_events_per_second": 2000, "average_events_per_second": 100},
+      "expression": "peak_events_per_second / average_events_per_second",
+      "expected": 20,
+      "result_name": "peak_to_average_factor",
+      "units": "×"
+    },
+    {
+      "id": "ch00.project_seven_day_storage_bytes",
+      "inputs": {"average_events_per_second": 100, "seconds_per_day": 86400, "retention_days": 7, "bytes_per_event_with_metadata": 2560},
+      "expression": "average_events_per_second * seconds_per_day * retention_days * bytes_per_event_with_metadata",
+      "expected": 154828800000,
+      "result_name": "project_seven_day_storage_bytes",
+      "units": "bytes"
+    },
+    {
+      "id": "ch00.project_storage_envelope_bytes",
+      "inputs": {"raw_storage_bytes": 154828800000, "planning_factor": 2},
+      "expression": "raw_storage_bytes * planning_factor",
+      "expected": 309657600000,
+      "result_name": "project_storage_envelope_bytes",
+      "units": "bytes"
+    },
+    {
+      "id": "ch00.project_peak_ingress_MB_per_second",
+      "inputs": {"peak_events_per_second": 2000, "average_payload_bytes": 2048, "bytes_per_MB": 1000000},
+      "expression": "peak_events_per_second * average_payload_bytes / bytes_per_MB",
+      "expected": 4.096,
+      "result_name": "project_peak_ingress_MB_per_second",
+      "units": "MB/s"
+    },
+    {
+      "id": "ch00.project_retry_egress_KB_per_second",
+      "inputs": {"average_events_per_second": 100, "average_deliveries_per_event": 1.2, "average_payload_bytes": 2048, "bytes_per_KB": 1000},
+      "expression": "average_events_per_second * average_deliveries_per_event * average_payload_bytes / bytes_per_KB",
+      "expected": 245.76,
+      "result_name": "project_retry_egress_KB_per_second",
+      "units": "KB/s"
+    }
+  ]
+}

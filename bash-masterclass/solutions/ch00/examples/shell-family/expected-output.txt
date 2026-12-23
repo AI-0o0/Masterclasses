@@ -1,0 +1,2 @@
+default-posix=no
+requested-posix=yes

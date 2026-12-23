@@ -1,0 +1,16 @@
+{
+  "name": "@ledgerly/domain",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=26.15.1 <27" },
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsc && node --test dist/domain.test.js",
+    "lint": "eslint src",
+    "format:check": "prettier --check src package.json tsconfig.json",
+    "build": "tsc"
+  },
+  "devDependencies": { "@types/node": "26.6.12" }
+}

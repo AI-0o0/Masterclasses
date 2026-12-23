@@ -1,0 +1,3 @@
+HTTP -> application -> domain -> ports -> adapters
+domain imports framework false
+outbox write is atomic true

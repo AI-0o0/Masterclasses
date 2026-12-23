@@ -1,0 +1,3 @@
+cd=builtin
+printf=builtin
+awk=present

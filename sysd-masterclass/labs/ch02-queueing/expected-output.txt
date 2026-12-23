@@ -1,0 +1,4 @@
+Little's Law (120 requests/s × 0.25 s): 30 requests
+M/M/1 mean system time (λ=80, μ=100 requests/s): 50.0 ms
+M/M/1 mean system time (λ=95, μ=100 requests/s): 200.0 ms
+Bounded burst (capacity 12 jobs, service 8 jobs/tick): accepted=32; completed=32; dropped=3; peak_queue=12 jobs
