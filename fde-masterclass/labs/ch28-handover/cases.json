@@ -1,0 +1,7 @@
+[
+  ["deputy", {"primary": "desk", "deputy": "ops", "access": true, "independent": true, "snapshot": {"pending": 3}, "restored": {"pending": 3}}, "handover-review"],
+  ["single-owner", {"primary": "desk", "deputy": "desk", "access": true, "independent": true, "snapshot": {"pending": 3}, "restored": {"pending": 3}}, "ownership-gap"],
+  ["revoked", {"primary": "desk", "deputy": "ops", "access": false, "independent": true, "snapshot": {"pending": 3}, "restored": {"pending": 3}}, "repeat-drill"],
+  ["coached", {"primary": "desk", "deputy": "ops", "access": true, "independent": false, "snapshot": {"pending": 3}, "restored": {"pending": 3}}, "repeat-drill"],
+  ["lost-jobs", {"primary": "desk", "deputy": "ops", "access": true, "independent": true, "snapshot": {"pending": 3}, "restored": {"pending": 0}}, "restore-gap"]
+]

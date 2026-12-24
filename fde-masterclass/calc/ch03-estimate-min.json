@@ -1,0 +1,9 @@
+{
+  "id": "ch03-fictional-read-only-slice-effort-low",
+  "assumption": "Illustrative person-day low estimates for discovery, ingestion, review workflow, and validation; not a benchmark or commitment.",
+  "inputs": {"discovery": 1, "ingestion": 1, "review_workflow": 1, "validation": 1, "coordination_and_handover": 1},
+  "formula": "sum",
+  "expected": 5,
+  "prose_file": "solutions/ch03/project/estimate.md",
+  "prose_value": "5–9 person-days"
+}

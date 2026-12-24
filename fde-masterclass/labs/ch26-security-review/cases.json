@@ -1,0 +1,7 @@
+[
+  ["scoped", {"classified": true, "scope": true, "proof": true, "agreement": true, "closed": true, "cab": true}, "ready-for-owner-review"],
+  ["wrong-zone", {"classified": true, "scope": false, "proof": true, "agreement": true, "closed": true, "cab": true}, "evidence-gap"],
+  ["unsigned", {"classified": true, "scope": true, "proof": true, "agreement": false, "closed": true, "cab": true}, "legal-review"],
+  ["unresolved", {"classified": true, "scope": true, "proof": true, "agreement": true, "closed": false, "cab": true}, "hold-change"],
+  ["no-window", {"classified": true, "scope": true, "proof": true, "agreement": true, "closed": true, "cab": false}, "hold-change"]
+]

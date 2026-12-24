@@ -1,0 +1,4 @@
+source_path,target_path,type_unit,transform,null_rule,owner,validation
+billing_invoice.invoice_no,invoice.source_id,text/id,retain verbatim,reject missing,Ledger data owner,unique and nonblank
+billing_invoice.gross_minor,invoice.amount_minor,integer/minor units,retain with currency field,hold missing,Finance data owner,non-negative and currency present
+partner.vendor_name,party.display_name,text/UTF-8,trim outer whitespace only,hold missing,Vendor master owner,compare with source sample

@@ -1,0 +1,1 @@
+Fictional operations guide: Records marked VOID are excluded from active totals. Missing paid_at means payment time is unknown, not zero. Cite exception_guide.txt.

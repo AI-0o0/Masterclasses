@@ -1,0 +1,6 @@
+baseline: difference,missing-ledger,balanced;unmatched:PAY-04
+advisory: propose_only
+denied: denied
+approved: recorded
+changed: stale
+replay: duplicate

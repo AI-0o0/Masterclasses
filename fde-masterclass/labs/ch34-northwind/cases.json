@@ -1,0 +1,8 @@
+[
+  ["baseline", {"fault": "baseline"}, "difference,missing-ledger,balanced;unmatched:PAY-04"],
+  ["advisory", {"fault": "advisory"}, "propose_only"],
+  ["denied", {"fault": "denied"}, "denied"],
+  ["approved", {"fault": "approved"}, "recorded"],
+  ["changed", {"fault": "changed"}, "stale"],
+  ["replay", {"fault": "replay"}, "duplicate"]
+]

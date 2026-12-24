@@ -1,0 +1,5 @@
+offline: read-only
+missing: reject-inventory
+drift: reject-content
+unmapped: deny
+queue: restore

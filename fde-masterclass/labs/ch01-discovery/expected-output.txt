@@ -1,0 +1,1 @@
+Discovery packet check passed: required artifacts and ownership fields present

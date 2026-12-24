@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Forward Deployed Engineer Masterclass study guide">
+  <title>FDE Masterclass</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/atom-one-dark.min.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/00-what-an-fde-does"><span class="brand-mark">F</span><span>FDE<br><strong>Masterclass</strong></span></a>
+    <div class="top-actions">
+      <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search chapters" aria-label="Search chapters"><kbd>/</kbd></label>
+      <button id="theme" class="icon-button" type="button" title="Toggle theme" aria-label="Toggle theme">◐</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Course navigation">
+      <div class="sidebar-heading"><span>COURSE MAP</span><span id="chapter-count">36 chapters</span></div>
+      <nav id="chapter-nav"></nav>
+      <div class="sidebar-note"><span class="status-dot"></span><span>Local course reader<br><a href="#/page/README">Roadmap</a> · <a href="#/page/GLOSSARY">Glossary</a> · <a href="#/page/VERIFY_LOCALLY">Setup</a></span></div>
+    </aside>
+
+    <main id="content" class="content" tabindex="-1">
+      <div class="loading">Loading course content...</div>
+    </main>
+
+    <aside class="rail" aria-label="Chapter information">
+      <div class="rail-block"><span class="rail-label">YOUR PROGRESS</span><strong id="progress-text">0 / 36</strong><div class="progress-track"><i id="progress-bar"></i></div></div>
+      <div class="rail-block"><span class="rail-label">CURRENT CHAPTER</span><strong id="rail-title"></strong><span id="rail-meta"></span></div>
+      <div class="rail-block rail-tip"><span class="rail-label">FIELD NOTE</span><p>Ask a customer to walk you through one real task. Write down what you saw and what you still need to confirm.</p></div>
+    </aside>
+  </div>
+  <script src="marked.min.js"></script>
+  <script src="chapters.js"></script>
+  <script src="app.js"></script>
+  <script async src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" onload="drawDiagrams()"></script>
+  <script async src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" onload="highlightCode()"></script>
+</body>
+</html>

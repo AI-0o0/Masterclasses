@@ -1,0 +1,6 @@
+empty-middle: complete=2
+cycle: cursor-cycle
+drift: invalid-page
+conflict: conflict
+broken: unavailable
+cap: budget-exhausted

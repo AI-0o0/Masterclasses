@@ -1,0 +1,6 @@
+[
+  ["boundary", {"slices": [[4, 5]], "minimum": 5, "threshold": 0.8}, "pilot-review"],
+  ["rare", {"slices": [[100, 100], [2, 5]], "minimum": 5, "threshold": 0.8}, "hold"],
+  ["small", {"slices": [[1, 1]], "minimum": 5, "threshold": 0.8}, "hold"],
+  ["critical", {"slices": [[5, 5]], "minimum": 5, "threshold": 0.8, "severe": true}, "contain"]
+]

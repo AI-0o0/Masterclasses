@@ -1,0 +1,6 @@
+hit: cache
+revoked: deny
+revision: draft-eligible
+flag-off: evidence-only
+timeout: evidence-only
+retry-budget: evidence-only

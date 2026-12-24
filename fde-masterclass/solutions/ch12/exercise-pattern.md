@@ -1,0 +1,3 @@
+# Exercise answer: initial nightly integration
+
+Use the source's signed complete file as the initial candidate because nightly freshness is compatible with a bounded batch and the source offers control totals. Confirm atomic completion-marker publication, digest/signature coverage, row-count semantics, naming/identity uniqueness, correction/replay rules, and owner for late or rejected files. Do not ingest a file without completion evidence. If the business later requires lower latency or the export cannot prove completeness, evaluate a documented webhook/queue/CDC/API contract and compare operational ownership before changing the decision.

@@ -1,0 +1,1 @@
+{"id":"northwind-simulated-weeks","inputs":{"discovery":2,"integration":2,"controls":2,"transfer":2},"formula":"sum","expected":8}

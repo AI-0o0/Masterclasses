@@ -1,0 +1,8 @@
+[
+  ["empty-middle", {"pages": {"start": {"rows": [["a", 1]], "next": "b"}, "b": {"rows": [], "next": "c"}, "c": {"rows": [["a", 1], ["b", 2]], "next": null}}}, "complete=2"],
+  ["cycle", {"pages": {"start": {"rows": [], "next": "start"}}}, "cursor-cycle"],
+  ["drift", {"pages": {"start": {"data": [], "next": null}}}, "invalid-page"],
+  ["conflict", {"pages": {"start": {"rows": [["a", 1], ["a", 2]], "next": null}}}, "conflict"],
+  ["broken", {"pages": {"start": {"rows": [["a", 1]], "next": "lost"}}}, "unavailable"],
+  ["cap", {"limit": 1, "pages": {"start": {"rows": [], "next": "b"}}}, "budget-exhausted"]
+]

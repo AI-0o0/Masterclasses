@@ -1,0 +1,7 @@
+[
+  ["offline", {"bundle": {"app": "v1", "rules": "reader"}, "authenticated": true, "groups": ["granite-readers"], "smoke": true}, "read-only"],
+  ["missing", {"bundle": {"app": "v1"}, "authenticated": true, "groups": [], "smoke": true}, "reject-inventory"],
+  ["drift", {"bundle": {"app": "v2", "rules": "reader"}, "authenticated": true, "groups": [], "smoke": true}, "reject-content"],
+  ["unmapped", {"bundle": {"app": "v1", "rules": "reader"}, "authenticated": true, "groups": [], "smoke": true}, "deny"],
+  ["queue", {"bundle": {"app": "v1", "rules": "reader"}, "authenticated": true, "groups": ["granite-readers"], "smoke": false}, "restore"]
+]

@@ -1,0 +1,7 @@
+[
+  ["empty", {"eligible": 0, "attempted": 0, "completed": 0}, "no-evidence"],
+  ["manual", {"eligible": 8, "attempted": 0, "completed": 0}, "observe-access"],
+  ["night", {"eligible": 4, "attempted": 4, "completed": 4, "support": false}, "pause"],
+  ["shadow", {"eligible": 4, "attempted": 4, "completed": 4}, "wave-review"],
+  ["abandoned", {"eligible": 4, "attempted": 3, "completed": 1}, "review-friction"]
+]

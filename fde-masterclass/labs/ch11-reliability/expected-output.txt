@@ -1,0 +1,3 @@
+Retry policy demo: waits=[1, 2, 4]
+Rate-limit wait within deadline: 3
+Circuit demo: open -> half-open -> closed

@@ -1,0 +1,9 @@
+{
+  "id": "runtime-planning-maximum-hours",
+  "assumption": "The upper bound is the sum of the five part-level upper-bound planning estimates.",
+  "inputs": {"part1_max":36,"part2_max":45,"part3_max":54,"part4_max":60,"part5_max":100},
+  "formula": "sum",
+  "expected": 295,
+  "prose_file": "README.md",
+  "prose_value": "200–295"
+}

@@ -1,0 +1,3 @@
+Quality checks: invoices=4 active=3 payments=4
+Findings: orphan=1 split=1 component_gap=1
+Disposition: owner_review; adjustments_applied=0

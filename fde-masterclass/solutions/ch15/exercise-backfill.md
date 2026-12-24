@@ -1,0 +1,3 @@
+# Exercise answer: bounded backfill
+
+Record the owner-approved range, source snapshot/cursor, mapping version, expected controls, and existing checkpoint. Determine which destination partitions overlap normal loads; serialize or obtain approval for an atomic/idempotent partition-write design. Stage, validate, write repeat-safely, compare counts/totals and exceptions, then advance only the affected checkpoint. If validation fails, stop and preserve prior output plus staged evidence. Roll back by restoring the previous partition/version under owner direction; notify consumers of the final run and range.

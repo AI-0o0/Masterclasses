@@ -1,0 +1,1 @@
+{"max_steps":3,"max_tool_calls":3,"retry_limit":0,"terminal_budget_state":"incomplete","write_requires_exact_approval":true,"idempotency_required":true,"mcp_server":"none in local lab","external_effects":false}

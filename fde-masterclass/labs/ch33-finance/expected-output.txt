@@ -1,0 +1,5 @@
+split: balanced
+conflict: quarantine
+stale: review
+approved: simulate:INV-1003:v2:100
+retry: already-recorded

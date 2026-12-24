@@ -1,0 +1,2 @@
+Output validation: valid=True, unknown-id=unknown-evidence
+Tool gate: read=open, mutation=approval-required, approved=simulated, replay=duplicate-action

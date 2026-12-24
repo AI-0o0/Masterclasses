@@ -1,0 +1,1 @@
+{"source_record_ids":["billing_invoice:INV-1001","payment_record:PAY-01"],"mapping_version":"map-v1","run_id":"run-synthetic-001","output_id":"canonical-payment:PAY-01","source_file":"world/generated/ledgerly.sqlite","disposition":"matched for demonstration only"}

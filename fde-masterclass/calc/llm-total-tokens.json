@@ -1,0 +1,1 @@
+{"id":"llm-unit18-total-tokens","inputs":{"tokens_per_call":2400,"calls":100},"formula":"product","expected":240000}
