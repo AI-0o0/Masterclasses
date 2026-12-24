@@ -1,0 +1,3 @@
+# Exercise answer: checkpoint rule
+
+Use the source's stable event/change ID and monotonic cursor if documented. Stage records after the committed cursor, preserve source offset, event time, and arrival time, then validate and durably apply idempotently before advancing the checkpoint. A resent ID has no second effect. Late event-time data is surfaced and processed under an explicit backfill/lateness rule; cursor continuity and source control evidence are checked before declaring completion. If cursor semantics are unknown, hold and ask the source owner rather than infer ordering from timestamps.

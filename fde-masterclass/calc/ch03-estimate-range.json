@@ -1,0 +1,12 @@
+{
+  "id": "ch03-fictional-read-only-slice-estimate-range-consistency",
+  "assumption": "Low and high planning endpoints independently checked; their sum is only a ledger consistency value, not a combined estimate.",
+  "inputs": {"low": 5, "high": 9},
+  "formula": "sum",
+  "expected": 14,
+  "prose_checks": [
+    {"file":"solutions/ch03/project/estimate.md","value":"5 person-days"},
+    {"file":"solutions/ch03/project/estimate.md","value":"9 person-days"}
+  ],
+  "note": "The expected value 14 is not a project estimate; it merely confirms both endpoints are present."
+}

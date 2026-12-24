@@ -1,0 +1,1 @@
+Fixed-width layout check: 3 valid records, 0 malformed

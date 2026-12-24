@@ -1,0 +1,9 @@
+{
+  "id": "ch03-fictional-read-only-slice-effort-high",
+  "assumption": "Illustrative person-day high estimates for discovery, ingestion, review workflow, and validation; uncertainty must be revisited with evidence.",
+  "inputs": {"discovery": 2, "ingestion": 2, "review_workflow": 2, "validation": 1, "coordination_and_handover": 2},
+  "formula": "sum",
+  "expected": 9,
+  "prose_file": "solutions/ch03/project/estimate.md",
+  "prose_value": "5–9 person-days"
+}

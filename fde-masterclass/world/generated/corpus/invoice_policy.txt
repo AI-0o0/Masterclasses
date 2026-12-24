@@ -1,0 +1,1 @@
+Fictional Ledgerly policy: A payment may be matched automatically only when currency agrees and the absolute amount difference is at most 0 minor units. A human must approve any adjustment. Cite this policy as invoice_policy.txt.

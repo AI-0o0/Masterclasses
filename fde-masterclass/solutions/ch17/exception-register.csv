@@ -1,0 +1,4 @@
+source_id,kind,reason,owner_role,disposition,closure_evidence
+PAY-04,orphan_payment,invoice INV-9999 absent,finance data owner,owner_review,source relationship confirmation required
+INV-1003,split_payment,two settled rows sum to invoice gross,finance data owner,reconcile_as_group,confirm both payments belong to invoice
+PAY-02,component_gap,first payment is 100 minor units below invoice gross,finance data owner,owner_review; no adjustment,review sibling payment and approved rule

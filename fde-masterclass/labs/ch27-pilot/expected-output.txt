@@ -1,0 +1,5 @@
+empty: no-evidence
+manual: observe-access
+night: pause
+shadow: wave-review
+abandoned: review-friction

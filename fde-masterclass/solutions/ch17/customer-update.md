@@ -1,0 +1,3 @@
+# Customer update — fictional Ledgerly
+
+The synthetic ledger check found one orphan payment, one invoice settled by two payment rows, and a 100-minor-unit difference on one component payment. The two settlement rows for INV-1003 sum to its invoice amount; this supports reviewing them as a group but does not decide business acceptance. No adjustment was applied, and the report remains incomplete pending the finance data owner's disposition of PAY-04 and PAY-02. Please confirm the source relationship and any approved fee/reconciliation rule. Until then, affected results remain visible as exceptions.

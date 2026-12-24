@@ -1,12 +1,9 @@
 <div align="center">
-
-# Masterclasses
+<img width="2400" height="640" alt="image" src="https://github.com/user-attachments/assets/0625977b-f669-4d0d-90d5-1f559cd1b182" />
 
 ### Self-study courses that take you from first principles to a realistic capstone
 
-Go · JavaScript to NestJS · Rust · Bash · DevOps · System Design
-
-[![Courses](https://img.shields.io/badge/courses-6-blue)](#the-courses)
+[![Courses](https://img.shields.io/badge/courses-7-blue)](#the-courses)
 [![Language](https://img.shields.io/badge/language-English-green)](#how-to-use-this-repository)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](#license)
 
@@ -23,9 +20,11 @@ This is not a set of notes to skim. The courses are long, the projects build
 on each other, and the solutions are separated on purpose so you have to
 think before you look.
 
-## Table of contents
+<details>
+  
+<summary><b>Table of contents</b></summary>
 
-- [The courses](#the-courses)
+- [The courses](#the-courses)  
 - [Which course should you start with?](#which-course-should-you-start-with)
 - [How to use this repository](#how-to-use-this-repository)
 - [Study method](#study-method)
@@ -35,6 +34,8 @@ think before you look.
 - [Suggested study paths](#suggested-study-paths)
 - [Contributing](#contributing)
 - [License](#license)
+ 
+</details>
 
 ## The courses
 
@@ -49,6 +50,7 @@ its `COURSE_PLAN.md` describes the intended final shape.
 | [DevOps](devops-masterclass/) | Linux, Bash, Python automation, networking, Git, Docker, CI/CD, AWS, Terraform, Kubernetes, GitOps, observability, DevSecOps, and SRE, plus a parallel Azure track | 39 chapters (00 to 38) around one FastAPI Notes API with PostgreSQL | Production-style monitored Kubernetes deployment, with milestone projects | **Written, lighter depth** than the Go course: structured and task-driven, closer to a guided roadmap. Older overlapping chapters are kept in `devops-masterclass/archive/` |
 | [Bash](bash-masterclass/) | Shell behavior, safe scripting, and operations automation | Planned 21 chapters (00 to 20), about 222 to 312 hours when finished | Sentinel (planned) | **Incomplete snapshot**: chapters 00 and 02 are written and checked; chapter 01 has selected assets only; the rest is planned |
 | [System Design](sysd-masterclass/) | Designing reliable, scalable backend systems from first principles: estimation, caching, databases, messaging, replication, consistency, consensus, and case studies | Planned 42 units (00 to 41), about 191 hours when finished | Ledgerly at Scale, a design capstone (planned) | **Work in progress**: units 00 to 03 are present with labs and exercises; the remaining units are planned |
+| [Forward Deployed Engineering (FDE)](fde-masterclass/) | Customer discovery and scoping, backend engineering in restricted environments, data integration and reconciliation, production AI evaluation, and operational handover | 36 chapters (0 to 35), about 200 to 295 hours | [Northwind Freight & Finance](fde-masterclass/capstone/northwind-engagement/README.md), a simulated eight-week customer engagement | **Public-ready draft**: all chapters are available, with local verification coverage |
 
 ### Who these courses are for
 
@@ -62,6 +64,9 @@ its `COURSE_PLAN.md` describes the intended final shape.
 No prior experience in the specific language is required for the Go,
 JavaScript to NestJS, or Rust courses. System Design assumes you have built
 at least one small web application backed by a database.
+Forward Deployed Engineering assumes basic programming, terminal and Git
+use, and experience building a small web app. The core labs run offline
+with Python 3 and SQLite.
 
 ## Which course should you start with?
 
@@ -73,6 +78,7 @@ at least one small web application backed by a database.
 | Automate, deploy, and operate what you build | [DevOps](devops-masterclass/) |
 | Get fluent and safe in the shell | [Bash](bash-masterclass/) (note the incomplete status) |
 | Design systems and prepare for design interviews | [System Design](sysd-masterclass/) (note the work-in-progress status) |
+| Work directly with customers to scope, ship, and hand over integrations | [Forward Deployed Engineering](fde-masterclass/) |
 
 Pick **one** primary course at a time. The courses overlap in spirit (the
 Ledgerly capstone appears in several of them, in different stacks), so
@@ -98,9 +104,9 @@ Then:
 4. **Do the mid-chapter tasks before opening any solution.** Predict the
    output before you run code. Check your prediction against the expected
    output files.
-5. **Build each chapter project yourself** from its specification in
-   `projects/`. The starter code contains intentional `TODO` markers; that
-   is your workspace. Compare with the reference implementation in
+5. **Build each chapter project yourself** using the course's project or
+   lab instructions. Where starter code is provided, intentional `TODO`
+   markers show where to work. Compare with the reference implementation in
    `solutions/` only after your version works, or after you are genuinely
    stuck and can name what is blocking you.
 6. **Finish with the capstone, milestone by milestone.** Each milestone is a
@@ -197,11 +203,18 @@ Masterclasses/
 |   |-- chapters/              chapters 00 and 02 written
 |   |-- projects/
 |   `-- solutions/
-`-- sysd-masterclass/          System Design, work in progress
-    |-- chapters/              units 00 to 03 present
+|-- sysd-masterclass/          System Design, work in progress
+|   |-- chapters/              units 00 to 03 present
+|   |-- exercises/
+|   |-- labs/
+|   `-- capstone/
+`-- fde-masterclass/           Forward Deployed Engineering, public-ready draft
+    |-- chapters/              36 chapters (0 to 35)
     |-- exercises/
     |-- labs/
-    `-- capstone/
+    |-- templates/             customer deliverable templates
+    |-- world/                 fictional data and local services
+    `-- capstone/northwind-engagement/
 ```
 
 ## Verifying your work locally
@@ -218,6 +231,7 @@ and for which checks need Docker or a database.
 | DevOps | Run the app and chapter commands as written; see `INSTALL.md` for setup options, including WSL2 and Codespaces |
 | Bash | `bash scripts/bootstrap-tools.sh`, then `make check` (ShellCheck, shfmt, Bats, example and snippet checks) |
 | System Design | `make check` for the content currently present; `make verify` is the full-course gate and fails until the remaining units exist |
+| Forward Deployed Engineering | `bash scripts/verify.sh` (use Git Bash on Windows); see the [local verification guide](fde-masterclass/VERIFY_LOCALLY.md) |
 
 A skipped check is not a passing check. If a check needs a service you do
 not have running, say so in your notes instead of assuming it would pass.
@@ -246,6 +260,12 @@ chapters are drafts. Pair it with Bash chapters for day-to-day shell fluency.
 
 DevOps masterclass, with enough of one backend course (Go or JavaScript to
 NestJS) to understand the applications you are deploying.
+
+**Customer-facing engineering**
+
+Forward Deployed Engineering after building a small web app. Use the
+Northwind capstone to practice discovery, delivery, and handing over
+operations to a customer team.
 
 **Interview and design preparation**
 

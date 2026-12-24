@@ -1,0 +1,3 @@
+# Exercise answer: payment-change approval
+
+The model creates a proposal containing exact payment ID, current and proposed minor-unit amount, currency, source evidence IDs, reason, and proposal/version ID. A finance reviewer sees the evidence and policy and approves that exact payload. Immediately before execution, the application rechecks caller authority and current payment state; it uses a durable action ID to prevent duplicate execution, then verifies and audits the result. On stale state or timeout, do not execute/retry blindly; route to the named finance/operations owner. The customer owns rollback or compensation under its approved procedure.

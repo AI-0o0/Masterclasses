@@ -1,0 +1,5 @@
+﻿﻿invoice_id,customer,amount,paid_at,currency
+INV-1001,Acme Harbor,"1.234,50",2026-10-25 01:30:00,EUR
+INV-1002,Blue Current,0,,USD
+INV-1002,Blue Current,0,,USD
+INV-1003,North Star,N/A,2026-11-01 09:00:00,USD

@@ -1,0 +1,2 @@
+Assumed token volume: input=200000 output=40000 total=240000
+Assumed scenario cost: 0.128000 currency_units

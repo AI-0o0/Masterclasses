@@ -1,0 +1,3 @@
+Workflow: state=effect-simulated, steps=2, evidence=2
+Action gate: blocked=approval-required, approved=simulated, replay=duplicate-action
+Budget: state=incomplete, next=budget-exhausted

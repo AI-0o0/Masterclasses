@@ -1,0 +1,4 @@
+restart: recovery-open
+no-owner: action-open
+repeated: product-review
+duplicate-report: owned-adapter

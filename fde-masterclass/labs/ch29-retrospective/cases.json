@@ -1,0 +1,6 @@
+[
+  ["restart", {"reconciled": false, "owner": "ops", "drill": false, "contexts": [], "invariant": "complete marker"}, "recovery-open"],
+  ["no-owner", {"reconciled": true, "owner": "", "drill": true, "contexts": [], "invariant": "complete marker"}, "action-open"],
+  ["repeated", {"reconciled": true, "owner": "ops", "drill": true, "contexts": ["east", "west"], "invariant": "complete marker"}, "product-review"],
+  ["duplicate-report", {"reconciled": true, "owner": "ops", "drill": true, "contexts": ["east", "east"], "invariant": "complete marker"}, "owned-adapter"]
+]

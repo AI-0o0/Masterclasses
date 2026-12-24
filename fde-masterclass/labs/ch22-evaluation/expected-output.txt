@@ -1,0 +1,3 @@
+Evaluation: cases=3 task_pass=3/3 retrieval_pass=3/3
+Evidence: deterministic stub mechanics only; no real-model quality claim
+Regression gate: PASS

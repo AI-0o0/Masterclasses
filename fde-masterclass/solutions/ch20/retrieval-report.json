@@ -1,0 +1,1 @@
+{"query":"Who approves an adjustment?","role":"finance","evidence":[{"chunk_id":"invoice_policy.txt:0","document_id":"invoice_policy.txt","version":"v1","fresh":true,"score":1}],"citation_valid":true,"permission_filter_applied_before_return":true,"scope_limit":"One synthetic lexical query; no generated answer or retrieval-quality claim.","tool_authority_from_documents":false}

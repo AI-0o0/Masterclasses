@@ -1,0 +1,1 @@
+{"id":"case-interview-minutes","inputs":{"discovery":10,"design":15,"failure":10,"handover":10},"formula":"sum","expected":45}

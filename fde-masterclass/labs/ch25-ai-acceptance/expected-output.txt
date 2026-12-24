@@ -1,0 +1,4 @@
+boundary: pilot-review
+rare: hold
+small: hold
+critical: contain

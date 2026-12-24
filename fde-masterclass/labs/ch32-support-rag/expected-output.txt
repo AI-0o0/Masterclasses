@@ -1,0 +1,5 @@
+void: exclude: exception_guide.txt:0
+null: unknown: exception_guide.txt:0
+guest: abstain
+scan: abstain
+note: abstain

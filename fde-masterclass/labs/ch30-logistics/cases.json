@@ -1,0 +1,6 @@
+[
+  ["repeat", {"dispatch": [" a ", "B"], "scans": [["1", "x"], ["1", "x"], ["2", "x"]], "register": [["x", "A"]], "method": "GET"}, "200 delivered=1"],
+  ["write", {"dispatch": [" a ", "B"], "scans": [], "register": [], "method": "POST"}, "405 read-only"],
+  ["unknown", {"dispatch": [" a ", "B"], "scans": [["1", "z"]], "register": [["x", "A"]], "method": "GET"}, "409 scan"],
+  ["reused", {"dispatch": [" a ", "B"], "scans": [["1", "x"]], "register": [["x", "A"], ["x", "B"]], "method": "GET"}, "409 alias"]
+]

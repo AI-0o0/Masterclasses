@@ -1,0 +1,1 @@
+{"retrieval_mode":"lexical_baseline","permission_filter_stage":"before_context","freshness_policy":"exclude stale evidence unless an explicit owner-approved review allows it","citation_required":true,"abstain_on_stale_or_empty":true,"tool_authority_from_documents":false,"embedding_or_model_quality_claim":false}

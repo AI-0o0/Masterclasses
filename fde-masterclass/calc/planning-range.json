@@ -1,0 +1,13 @@
+{
+  "id": "runtime-planning-range-check",
+  "assumption": "The two bounds are recomputed independently and must add to the overall range endpoints stated in prose.",
+  "inputs": {"part1_min":24,"part2_min":30,"part3_min":36,"part4_min":40,"part5_min":70,"part1_max":36,"part2_max":45,"part3_max":54,"part4_max":60,"part5_max":100},
+  "formula": "sum",
+  "expected": 495,
+  "prose_checks": [
+    {"file":"README.md","value":"200–295"},
+    {"file":"calc/planning-range-min.json","value":"200"},
+    {"file":"calc/planning-range-max.json","value":"295"}
+  ],
+  "note": "The sum of both bounds is checked only as a consistency ledger; 495 is not a claimed total learner-hours estimate. The min and max records calculate the independent endpoints."
+}

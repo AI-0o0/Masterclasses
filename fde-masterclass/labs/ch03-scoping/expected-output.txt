@@ -1,0 +1,1 @@
+Scoping packet check passed: goals, criteria, owners, assumptions, estimate, and decision gate present

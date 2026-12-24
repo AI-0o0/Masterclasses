@@ -1,0 +1,5 @@
+deputy: handover-review
+single-owner: ownership-gap
+revoked: repeat-drill
+coached: repeat-drill
+lost-jobs: restore-gap

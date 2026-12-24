@@ -1,0 +1,8 @@
+{
+  "decision": "hold",
+  "gates": {
+    "access": {"status": "open", "owner": "IT/security approver", "evidence": "Approved fields, transfer path, retention and read-only role"},
+    "acceptance": {"status": "open", "owner": "Finance process owner (assignment pending)", "evidence": "Named reviewer and agreed acceptance examples"},
+    "recovery": {"status": "open", "owner": "Customer operator (assignment pending)", "evidence": "Operator and backup confirm successful recovery rehearsal"}
+  }
+}

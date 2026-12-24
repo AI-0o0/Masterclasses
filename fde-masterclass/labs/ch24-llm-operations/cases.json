@@ -1,0 +1,8 @@
+[
+  ["hit", {"allowed": true, "enabled": true, "key": ["a", "b", "c", "d", "e", "f"], "cached": ["a", "b", "c", "d", "e", "f"], "usage": [1], "budget": 10, "timeout": false}, "cache"],
+  ["revoked", {"allowed": false, "enabled": true, "key": ["a", "b", "c", "d", "e", "f"], "cached": ["a", "b", "c", "d", "e", "f"], "usage": [1], "budget": 10, "timeout": false}, "deny"],
+  ["revision", {"allowed": true, "enabled": true, "key": ["a", "b", "c", "d", "e", "f"], "cached": ["a", "b", "c", "d", "e", "g"], "usage": [2], "budget": 10, "timeout": false}, "draft-eligible"],
+  ["flag-off", {"allowed": true, "enabled": false, "key": ["a", "b", "c", "d", "e", "f"], "cached": ["a", "b", "c", "d", "e", "f"], "usage": [1], "budget": 10, "timeout": false}, "evidence-only"],
+  ["timeout", {"allowed": true, "enabled": true, "key": ["a", "b", "c", "d", "e", "f"], "cached": [], "usage": [1], "budget": 10, "timeout": true}, "evidence-only"],
+  ["retry-budget", {"allowed": true, "enabled": true, "key": ["a", "b", "c", "d", "e", "f"], "cached": [], "usage": [4, 6], "budget": 10, "timeout": false}, "evidence-only"]
+]

@@ -1,0 +1,9 @@
+{
+  "id": "runtime-planning-minimum-hours",
+  "assumption": "The lower bound is the sum of the five part-level lower-bound planning estimates.",
+  "inputs": {"part1_min":24,"part2_min":30,"part3_min":36,"part4_min":40,"part5_min":70},
+  "formula": "sum",
+  "expected": 200,
+  "prose_file": "README.md",
+  "prose_value": "200–295"
+}

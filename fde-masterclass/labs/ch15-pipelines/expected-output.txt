@@ -1,0 +1,3 @@
+Incremental demo: checkpoint=2, unique_events=2
+Late-event demo: status=late-event-included, event_ids=['e2']
+Replay demo: stored_event_ids=2, replay_applied=0

@@ -1,0 +1,17 @@
+{
+  "files": {
+    "corpus/exception_guide.txt": "7b3b0e34dc780bb4d183e6da68f3ddc22c058f11a80f0fee9633378f51d5cb14",
+    "corpus/invoice_policy.txt": "1c16986702c0813e1e7749d6ffbf7f35dfccbe8a59db8338db855f5ee08371ec",
+    "corpus/known_answers.json": "884dad78a5eaadbc5695952150d3bac0c02c4103ea2c847d14da2ce49db3c7ab",
+    "corpus/ocr_scan_noisy.txt": "ff1f40ad11024180bd5cbf00b7ee6edcec6b07bef999da9a91a4091e6adb06b1",
+    "corpus/untrusted_note.txt": "0fbe67fb2986b3ec3f5c2c0141c8de5e160d742ad406fc193cd8181bc9b6ebad",
+    "customers_latin1.tsv": "601579f3c01d5ec4a3c3f90dd7f1ec20687af62cbc89a69a67b53990ad08960e",
+    "defects.json": "aeacc668b7eca66f0549b20ceeee60d0ad106adbb3cf6ba2957ab0275e2209f0",
+    "file_drop/batch-001.ready": "acf87b2b00b95dcd497525545106cdbc342aa217d9af086959e3c3073bccf105",
+    "file_drop/batch-002.uploading": "424a131520e1347d643be628b4758a49605602a2a9ad9176a07b0ded1396ed1e",
+    "finance_export.csv": "e570af2ffdc3431abb0768cb5000cd9763f049ec8f66bafa142a38b1eefb4aa0",
+    "ledger_fixed_width.dat": "25663d5ee7827266bab695fff915443ce2354edeb13a8ebc1a9bae1361d569cd",
+    "ledgerly.sqlite": "d3d6e8f9abe7f8e48caabbc9598b071d4cd8f3ce076c2fc0f7f0110a6f069687"
+  },
+  "seed": 20261223
+}

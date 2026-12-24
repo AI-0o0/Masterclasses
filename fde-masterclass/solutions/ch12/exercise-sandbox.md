@@ -1,0 +1,3 @@
+# Exercise answer: sandbox claim review
+
+The sandbox run shows only that the tested identity, two pages, and response shape worked there. Production readiness remains unproven: confirm production identity authorization, cursor semantics through terminal completion, rate-limit and retry guidance, data/schema differences, monitoring, stop conditions, rollback, and customer operator ownership. Ask the service and security owners to approve a narrow read-only production validation window with stated acceptance evidence. Until approval, keep testing synthetic or sandbox data and do not use alternate credentials.

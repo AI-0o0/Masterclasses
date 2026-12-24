@@ -1,0 +1,3 @@
+# Exercise answer: reduce context safely
+
+Use a deterministic query to select the requested invoice and relevant exception rows, then retrieve only the approved policy snippets needed for explanation. Carry invoice/source IDs, document IDs, version/time, and the full selected evidence set into validation. Test against cases where relevant evidence is outside the initial selection, duplicate/conflicting sources exist, and the query selects no evidence. Compare selected IDs with an owner-reviewed expected set; if required evidence is absent, abstain and route to the deterministic report/reviewer.

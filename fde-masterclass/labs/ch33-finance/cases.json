@@ -1,0 +1,7 @@
+[
+  ["split", {"rows": [["a", 899, "USD"], ["b", 100, "USD"]], "revision": "v2", "approval": null, "recorded": false}, "balanced"],
+  ["conflict", {"rows": [["a", 899, "USD"], ["a", 900, "USD"]], "revision": "v2", "approval": null, "recorded": false}, "quarantine"],
+  ["stale", {"rows": [["a", 899, "USD"]], "revision": "v2", "approval": ["controller", "INV-1003", "v1", 100], "recorded": false}, "review"],
+  ["approved", {"rows": [["a", 899, "USD"]], "revision": "v2", "approval": ["controller", "INV-1003", "v2", 100], "recorded": false}, "simulate:INV-1003:v2:100"],
+  ["retry", {"rows": [["a", 899, "USD"]], "revision": "v2", "approval": ["controller", "INV-1003", "v2", 100], "recorded": true}, "already-recorded"]
+]

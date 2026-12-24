@@ -1,0 +1,17 @@
+[
+  {
+    "question": "What amount is due on invoice INV-1003?",
+    "answer": "USD 9.99",
+    "source": "ocr_scan_noisy.txt"
+  },
+  {
+    "question": "Does a missing paid_at mean zero payment?",
+    "answer": "No. Payment time is unknown.",
+    "source": "exception_guide.txt"
+  },
+  {
+    "question": "Who approves an adjustment?",
+    "answer": "A human must approve any adjustment.",
+    "source": "invoice_policy.txt"
+  }
+]
