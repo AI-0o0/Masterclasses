@@ -1,21 +1,13 @@
 <div align="center">
-
-# Masterclasses
+<img width="2400" height="640" alt="image" src="https://github.com/user-attachments/assets/0625977b-f669-4d0d-90d5-1f559cd1b182" />
 
 ### Self-study courses that take you from first principles to a realistic capstone
 
-**Go · JavaScript to NestJS · Rust · Bash · DevOps · System Design · Forward Deployed Engineering**
-
-[![Courses](https://img.shields.io/badge/courses-7%20%2B%201%20planned-bluestyle=for-the-badge)](#the-courses)
-[![Language](https://img.shields.io/badge/language-English-greenstyle=for-the-badge)](#how-to-use-this-repository)
-[![License: MIT](https://img.shields.io/badge/license-MIT-yellowstyle=for-the-badge)](#license)
-[![Practice-first](https://img.shields.io/badge/style-practice--first-orangestyle=for-the-badge)](#study-method)
-
-[**The courses**](#the-courses) · [**Where to start**](#which-course-should-you-start-with) · [**How to use**](#how-to-use-this-repository) · [**Study method**](#study-method) · [**Contributing**](#contributing)
+[![Courses](https://img.shields.io/badge/courses-7-blue)](#the-courses)
+[![Language](https://img.shields.io/badge/language-English-green)](#how-to-use-this-repository)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](#license)
 
 </div>
-
----
 
 Masterclasses is a collection of written, practice-first courses by
 **Assem Ali Mohammed**. Each course lives in its own folder and is built the
@@ -28,21 +20,12 @@ This is not a set of notes to skim. The courses are long, the projects build
 on each other, and the solutions are separated on purpose so you have to
 think before you look.
 
+<details>
+  
+<summary><b>Table of contents</b></summary>
 
-## What makes these courses different
-
-| | |
-| --- | --- |
-| **First principles** | Concepts are built from the ground up, not memorized from framework docs |
-| **Practice-first** | Every chapter has tasks and a project you build from a specification |
-| **Solutions separated** | Reference solutions live apart, so you think before you look |
-| **Realistic capstones** | Final projects scoped like a large real job, split into showable milestones |
-| **Honest status** | Incomplete courses say so plainly, with a plan for the final shape |
-
-## Table of contents
-
-- [The courses](#the-courses)
-- [Which course should you start with](#which-course-should-you-start-with)
+- [The courses](#the-courses)  
+- [Which course should you start with?](#which-course-should-you-start-with)
 - [How to use this repository](#how-to-use-this-repository)
 - [Study method](#study-method)
 - [Course conventions](#course-conventions)
@@ -51,6 +34,8 @@ think before you look.
 - [Suggested study paths](#suggested-study-paths)
 - [Contributing](#contributing)
 - [License](#license)
+ 
+</details>
 
 ## The courses
 
@@ -66,7 +51,6 @@ its `COURSE_PLAN.md` describes the intended final shape.
 | [Bash](bash-masterclass/) | Shell behavior, safe scripting, and operations automation | Planned 21 chapters (00 to 20), about 222 to 312 hours when finished | Sentinel (planned) | **Incomplete snapshot**: chapters 00 and 02 are written and checked; chapter 01 has selected assets only; the rest is planned |
 | [System Design](sysd-masterclass/) | Designing reliable, scalable backend systems from first principles: estimation, caching, databases, messaging, replication, consistency, consensus, and case studies | Planned 42 units (00 to 41), about 191 hours when finished | Ledgerly at Scale, a design capstone (planned) | **Work in progress**: units 00 to 03 are present with labs and exercises; the remaining units are planned |
 | [Forward Deployed Engineering (FDE)](fde-masterclass/) | Customer discovery and scoping, backend engineering in restricted environments, data integration and reconciliation, production AI evaluation, and operational handover | 36 chapters (0 to 35), about 200 to 295 hours | [Northwind Freight & Finance](fde-masterclass/capstone/northwind-engagement/README.md), a simulated eight-week customer engagement | **Public-ready draft**: all chapters are available, with local verification coverage |
-| [Low-Level Systems](Low-level-systems-masterclass/) | Systems programming close to the machine (curriculum being designed) | Planned | To be announced | **Planned**: only the course prompt (`PROMPT.md`) exists so far |
 
 ### Who these courses are for
 
@@ -84,7 +68,8 @@ Forward Deployed Engineering assumes basic programming, terminal and Git
 use, and experience building a small web app. The core labs run offline
 with Python 3 and SQLite.
 
-## Which course should you start with
+## Which course should you start with?
+
 | If you want to... | Start with |
 | --- | --- |
 | Learn a backend language deeply and ship services with it | [Go](go-masterclass/) |
@@ -223,7 +208,6 @@ Masterclasses/
 |   |-- exercises/
 |   |-- labs/
 |   `-- capstone/
-|-- Low-level-systems-masterclass/  Low-Level Systems, planned (prompt only)
 `-- fde-masterclass/           Forward Deployed Engineering, public-ready draft
     |-- chapters/              36 chapters (0 to 35)
     |-- exercises/
